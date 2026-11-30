@@ -125,10 +125,9 @@
 - 不加斜杠、用自然语言请求“为当前分支生成一条循环审查并修复的 `/goal` 命令”：没有调用技能；模型自拟了多行条件，取材用 `git diff main...HEAD`，不含未提交的修复和未跟踪文件，还尝试运行 `npm test`（被权限拒绝）。
 - 强度建议在这些小样例上都是 `medium`，符合技能正文对小改动的规定。
 
-### 清单元信息（0.4.1）
+### 清单元信息（0.0.19）
 
-- `claude plugin validate` 不再报 `ICON_MISSING`。
-- 两份清单共有字段逐项相同；`longDescription` 213 个字符，三条示例提示都在 128 个字符以内。
+- 三条 `defaultPrompt` 示例提示都在 128 个字符以内（60、73、52 个字符）。
 
 ## 未验证
 
@@ -155,7 +154,7 @@
 
 - Codex 上只运行过入口条款对照、两个维护样例和宿主发现；`constraint-manager` 没有在 Codex 上运行，“只做规则”和只读审查没有在 Codex 上试。
 - 没有从市场安装当前版本后重跑；`investigate-repo`、`maintain-docs-and-rules`、`constraint-manager` 安装后的自然语言触发率没有测，也没有测 Codex 上 `$repo-craft:<技能名>` 的路由和选择器展示。
-- 没有在 Codex 或 Claude Code 界面里看图标和 `interface` 新字段的实际显示，也没有提交到任何官方目录。`capabilities` 取 `Read`、`Write`，沿用 Codex 文档示例的写法，没有核对官方目录对取值的要求。
+- 没有在 Codex 或 Claude Code 界面里看图标和 `interface` 字段的实际显示，也没有提交到任何官方目录。`capabilities` 取 `Read`、`Write`，沿用 Codex 文档示例的写法，没有核对官方目录对取值的要求。
 - 没有使用真实凭据或远程数据库。
 
 `polish-prompt` 的 GOAL 模式：

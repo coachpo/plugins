@@ -1,6 +1,6 @@
 # GOAL 写法
 
-写 `/goal` 条件时使用。`polish-prompt` 的 GOAL 模式和 `review-fix-goal` 都按本文件写；各技能的调用边界、参数来源和其余输出以各自的 `SKILL.md` 为准。
+`polish-prompt` 的 GOAL 模式和 `review-fix-goal` 都按本文件写；各技能的调用边界、参数来源和其余输出以各自的 `SKILL.md` 为准。
 
 两个宿主都用 `/goal <条件>` 设定目标：条件文字既是第一轮的指令，也是完成判据，上限 4000 字符（[Claude Code](https://code.claude.com/docs/en/goal#write-an-effective-condition)、[Codex](https://learn.chatgpt.com/docs/developer-commands)）。判定方式不同：Claude Code 由独立的评估模型只读对话来判断，它不运行命令、不读文件；Codex 由执行模型对照证据审计后自行标记完成（[Codex Goals](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex)）。按更严格的 Claude Code 写，一条命令同时适用两个宿主：
 
