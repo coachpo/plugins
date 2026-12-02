@@ -57,6 +57,7 @@ disable-model-invocation: true
    你是 flow-lite 的编排会话。
    技能目录：<本技能目录的绝对路径>
    状态目录：<状态目录的绝对路径>
+   上一份编排报告：<状态目录>/reports/orchestrator-<序号减 1>.md（第一个编排会话写“无”）
    先读 <技能目录>/references/orchestrator.md 并严格照做，只做一个动作。
    把结果按其中“编排报告”的格式写入 <状态目录>/reports/orchestrator-<序号>.md，写完再发 worker_done，并用 --report-path 指向它。
    ```
