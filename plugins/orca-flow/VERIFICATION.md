@@ -34,7 +34,7 @@
 
 - 机制探针（写技能之前，Orca 1.4.284，Pi 1.6.1，全部会话为 Pi + `deepseek/deepseek-flash`）：Orca 的 Pi 聊天里运行 `orca orchestration run-current --json` 输出 `{"ok":true,"result":{"runId":null}}`，与 Codex 聊天相同。一个 Pi 根聊天用 `orca orchestration worker-start --agent pi` 派出 Pi 中层 worker，中层再派出 Pi 底层 worker；底层的 worker_done 唤醒了中层，中层读底层报告后发自己的 worker_done，又唤醒了根聊天，三层都按报告文件交接，约 3 分钟，没有改动仓库。根聊天中继、每一步一个编排 worker 的结构依赖的就是这两点。
 
-- 0.0.12 在 Orca 的 Pi 聊天里对一个本地项目调用 `/skill:flow-lite <初稿>`（运行到第 2 步时观察）：根聊天建了状态目录，把 `ORCA_AGENT_SESSION_ID` 记进 `progress.md`；编排 #1 判断跳过润色、交回报告，但没有更新 `progress.md`（仍是“步骤 1 待开始”）、没有写 `evidence/ledger.md`；编排 #2 靠读上一份报告接上，拆出 6 个调查问题，派出 3 个调查会话和 1 个基线测试。这一漏记账的情况促成了 0.0.15 的恢复自检。
+- 0.0.12 在 Orca 的 Pi 聊天里对一个本地项目调用 `/skill:flow-lite <初稿>`（运行到第 2 步时观察）：根聊天建了状态目录，把 `ORCA_AGENT_SESSION_ID` 记进 `progress.md`；编排 #1 判断跳过润色、交回报告，但没有更新 `progress.md`（仍是“步骤 1 待开始”）、没有写 `evidence/ledger.md`；编排 #2 靠读上一份报告接上，拆出 6 个调查问题，派出 3 个调查会话和 1 个基线测试。这一漏记账的情况促成了 0.0.15 的恢复自检。随后读到的编排 #2 报告说明了原因：记账时整份覆盖 `progress.md` 被 Pi 的 `pi-automode` 拦下，理由是“本次要求只写 `reports/orchestrator-2.md`，未对该文件作出明确的有界授权”；它的 4 个会话都成功，报告和台账都已落盘，运行停在“等待用户”请求授权。0.0.16 因此在根聊天派编排 worker 的 spec 里写明有界授权，并要求编排会话在每个会话的 spec 里逐个列出获准写入的路径。
 
 ## 会话标题
 
@@ -42,6 +42,7 @@
 
 ## 未验证
 
+- 0.0.16 的有界授权：编排会话按 spec 里的授权覆盖 `progress.md`、写台账和派发，以及工作会话按“授权”一行写文件和提交时不再被 `pi-automode` 拦下，尚未试跑。
 - 0.0.15 的编排会话自检：根聊天在 spec 里给出上一份编排报告，编排会话发现报告的“下一步”与 `progress.md` 不一致或台账缺行时以报告为准补记，尚未试跑。
 - 0.0.14 的会话标题：编排者聊天、flow-lite 根聊天开始时改名为“📮 答复 · <运行短名>”，接待员交接后改名，以及 worker 的 `--task-title` 以中文角色名或会话名开头，尚未在完整运行里试跑。
 - 0.0.12 的 `flow-lite` 接手规则：不带参数只列出未完成的运行、`继续 <运行编号>` 才接手、根聊天还开着时让用户回到那里，尚未试跑。

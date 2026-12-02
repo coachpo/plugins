@@ -60,6 +60,13 @@ disable-model-invocation: true
    上一份编排报告：<状态目录>/reports/orchestrator-<序号减 1>.md（第一个编排会话写“无”）
    先读 <技能目录>/references/orchestrator.md 并严格照做，只做一个动作。
    把结果按其中“编排报告”的格式写入 <状态目录>/reports/orchestrator-<序号>.md，写完再发 worker_done，并用 --report-path 指向它。
+
+   本会话的授权（用户调用 flow-lite 时给出，只限下列范围）：
+   - 读写 <状态目录> 下的任何文件，包括整份覆盖 progress.md、units.md、decisions.md、acceptance.md，追加 evidence/ledger.md 和 request/approval.md，在 plan/prompts/ 下写 spec 和 diff 文件，写 reports/ 下的报告。
+   - 按 orchestrator.md 运行 orca orchestration（派发 worker、读 worker 输出）、orca worktree create 和 orca worktree rm、orca chat rename。
+   - 在实施 worktree 和临时尝试 worktree 里运行 git 命令：status、diff、log、cherry-pick、revert，以及删除临时尝试分支。
+   - 用户在 request/approval.md 里明确授权这次合并后，在主 checkout 运行 git merge 合并实施分支。
+   不得修改主 checkout 里的已跟踪文件（上面的合并除外），不得推送到远程，用户在第 3 步明确批准前不得建 worktree 或改代码。
    ```
 
    然后运行（`<agent>`、`<model>`、`<effort>` 取配置的 `orchestrator` 项）：
