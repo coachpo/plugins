@@ -22,8 +22,11 @@
 - 0.0.3 从 GitHub `main` 安装后，在 Orca 1.4.284 的 Codex 聊天里对一个本地项目调用 `$orca-flow:flow <一句话初稿>`：接待员确认在 Orca 里、读默认 `roles.jsonc` 并校验八项配置，建 `.agent-work/flow-<运行编号>/`，`request/original.md` 与初稿逐字一致，随后运行 `orca agent launch --agent codex --model gpt-6.2-sol --effort high … --prompt '$orca-flow:flow 编排 <状态目录>'`，把回执的 `sessionId` 写进 `progress.md` 后结束，没有分析初稿或派 worker。新聊天的会话记录是 `gpt-6.2-sol` / `high`，按 `编排` 进入编排者角色，跳过润色，派出两名 Pi 调查员。
 - 在指定 `--effort low` 的 Codex 聊天里调用 `$orca-flow:flow 继续`：接待员读到该运行的会话 ID，`orca agent show` 的 `places` 不为空，回复回到仍开着的编排者聊天，没有新开编排者聊天。
 - 这次试跑里接待员聊天本身也是 high（Orca 当时的 Codex 默认值），编排者聊天的 high 来自 launch 命令显式传入的 `orchestrator` 配置。0.0.3 的编排者重写 `progress.md` 时保留了会话 ID，但技能未明确要求；0.0.4 把它写进 `Now` 字段的要求，这一改动本身未再试跑。
+- 0.0.5 从 GitHub `main` 安装后，在指定 `--effort low` 的 Codex 聊天里调用 `$orca-flow:flow 继续`，对应运行停在第 7 步、原编排者聊天已关闭（`orca agent show` 的 `places` 为空）：接待员新开编排者聊天，会话记录是 `gpt-6.2-sol` / `high`，新会话 ID 写进了 `progress.md`；接待员随后用 `orca chat rename` 把自己的标签页改名为“已交接 → 编排 <运行编号>”。新编排者从快照恢复到第 7 步，重新核对候选差异后等待合并授权，没有合并。
+- Orca 1.4.284 的 CLI 关不掉聊天标签页：对结构化聊天，`orca terminal close --terminal <handle> --tab` 用 launch 回执的 `handle` 和 `orca agent list` 的 `paneKey` 都返回 `terminal_handle_stale`，`orca terminal list` 不列出聊天，`orca chat` 只有 `rename`。
 - 上述试跑在主 checkout 的 `.agent-work/flow-<运行编号>/` 下生成了 `progress.md`、`request/original.md`、`plan/prompts/` 和 `evidence/` 里的派发回执，覆盖到第 2 步。
 
 ## 未验证
 
+- 0.0.5 的“交接后不转交审批”：用户在已交接的接待员聊天里发审批时接待员是否只提示去编排者聊天，以及编排者是否拒绝采信别处转来的决定，尚未试跑。0.0.3 试跑中用户的批准发到了接待员聊天，当时的接待员用 `orca orchestration send` 转交，编排者用 `orca agent read` 核对原话后执行，0.0.5 的规则针对的就是这种情况。
 - `.agent-work` 状态目录布局在第 2 步之后的使用（审批记录、阶段计划、验证台账、汇总）和 `~/.agents/flow/roles.jsonc` 用户覆盖，尚未端到端试跑。
