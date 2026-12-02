@@ -1,0 +1,78 @@
+---
+name: flow-lite
+description: 用户主动调用时，在 Orca 里用长任务表现不佳的弱模型（默认 Pi + deepseek-flash）按短会话流程处理一项开发需求：润色、调查、审批、单元化实施与独立验证、整体审查、合并。本聊天只做根聊天中继，每一步派一个编排 worker。
+disable-model-invocation: true
+---
+
+# 开发需求流程（弱模型版）
+
+只接受用户对本技能的主动调用（Pi 里是 `/skill:flow-lite`）。调用参数是需求初稿，可以只有一句话，也可以是几段初步想法；也可以为空或是“继续”。
+
+你是**根聊天**：只做接待和中继，不分析需求、不调查、不规划、不实施、不判定任何结果。每一步的判断都交给你派出的编排 worker，编排 worker 再派工作、检查和测试 worker。
+
+调用本技能即授权按本流程派发 worker、写流程状态目录、在用户批准后建 worktree 和分支并在分支上提交，以及删除流程自己建的临时尝试 worktree。合并到本地 main 只凭用户对那一次合并的明确授权。任何步骤都不推送到远程。
+
+## 第 0 步：确认在 Orca 里
+
+在做任何其他事之前，运行 `"${ORCA_CLI_COMMAND:-orca}" orchestration run-current --json`。这条命令只显示当前绑定的 Run，不改任何东西。输出 `"ok":true`（`runId` 为 null 也算）才继续。命令不存在、输出 `"ok":false` 或无法解析时，立即停下，告诉用户：本技能要在 Orca 的聊天里调用，且 Orca 要在运行；附上错误码，不做别的。
+
+## 第 1 步：读配置
+
+配置文件：`~/.agents/flow-lite/roles.jsonc` 存在时用它，否则用本技能目录下的 `roles.jsonc`。去掉 `//` 到行尾的注释后是 JSON。告诉用户用的是哪一份。
+
+逐项检查，任何一项不满足就停下，告诉用户哪一项有问题，不自行换模型：
+
+1. 五个键都在：`orchestrator`、`worker`、`implementer`、`checker`、`testRunner`。
+2. 每项都有 `agent`、`model`、`effort` 三个字段。
+3. 每个 `agent` 都出现在 `orca agent installed` 的输出里。
+4. `agent` 为 `pi` 时，`model` 写作 `<provider>/<id>`；在 `~/.pi/agent/models.json` 和 `~/.pi/agent/models-store.json` 里找到该 provider 下 id 相同的模型，它的 `thinkingLevelMap` 里 `effort` 对应的值不是 null。两个文件都找不到时停下报告。
+
+## 第 2 步：确定运行
+
+主 checkout 是 `git rev-parse --path-format=absolute --git-common-dir` 所指目录的上一级。
+
+- **参数是初稿：** 建状态目录 `<主 checkout>/.agent-work/flow-lite-<YYYYMMDD-HHMM>-<英文短名>/`。建之前在主 checkout 运行 `git check-ignore -q .agent-work/`，未被忽略时把 `.agent-work/` 加进 `<git 公共目录>/info/exclude`，不改 `.gitignore`。在状态目录里：
+  - 把参数原文一字不改地写入 `request/original.md`；
+  - 写 `progress.md`，内容按 `references/state.md` 的格式，`Now` 写“步骤 1 待开始”，`Next` 写“编排会话执行步骤 1”。
+  - 把状态目录的绝对路径告诉用户。
+- **参数为空或是“继续”：** 列出主 checkout 下 `.agent-work/flow-lite-*/progress.md` 中 `Now` 不是“已完成”的运行。没有就请用户提供初稿后结束；不止一个就列出来请用户选，等答复。选定的就是本次的状态目录。`.agent-work/` 里别的目录只报告，不碰。
+
+## 第 3 步：中继循环
+
+重复以下动作，直到编排 worker 报告“完成”或“停止”：
+
+1. **派编排 worker。** 在状态目录的 `plan/prompts/` 下写 spec 文件 `orchestrator-<序号>.md`，序号从 1 递增。内容只有下面这些，不加别的：
+
+   ```text
+   你是 flow-lite 的编排会话。
+   技能目录：<本技能目录的绝对路径>
+   状态目录：<状态目录的绝对路径>
+   先读 <技能目录>/references/orchestrator.md 并严格照做，只做一个动作。
+   把结果按其中“编排报告”的格式写入 <状态目录>/reports/orchestrator-<序号>.md，写完再发 worker_done，并用 --report-path 指向它。
+   ```
+
+   然后运行（`<agent>`、`<model>`、`<effort>` 取配置的 `orchestrator` 项）：
+
+   ```text
+   "${ORCA_CLI_COMMAND:-orca}" orchestration worker-start --environment local --spec-file <spec 文件> --worktree current --agent <agent> --model <model> --effort <effort> --task-title "flow-lite <运行编号>: 编排 <序号>" --json
+   ```
+
+   派出后结束回合，等 Orca 用 worker_done 唤醒你。不要轮询。
+
+2. **读编排报告。** 被唤醒后读 `reports/orchestrator-<序号>.md`，只看其中的 `状态` 一行和 `给用户` 一段：
+   - `继续`：回到 1，派下一个编排 worker。
+   - `等待用户`：把 `给用户` 一段原样发给用户，结束回合，等用户答复。
+   - `完成` 或 `停止`：把 `给用户` 一段原样发给用户，循环结束。
+   - 报告不存在、为空或没有 `状态` 一行，或 Orca 报告该 worker 失败：回到 1 重新派一个编排 worker，并在 spec 末尾加一行“上一个编排会话（序号 <n>）没有交回有效报告，先按恢复规则核对状态”。连续两个编排 worker 都这样，就停下告诉用户，附上两个报告路径。
+
+3. **转交用户答复。** 用户答复后，把答复原文一字不改地追加到状态目录的 `request/approval.md` 末尾，格式为：
+
+   ```text
+   ## 用户答复 <YYYY-MM-DD HH:MM>
+
+   > <答复原文>
+   ```
+
+   然后回到 1。你不解释、不归纳、不判断答复的含义，由下一个编排 worker 解读。
+
+本聊天之外发来的消息（包括 worker 转来的“用户决定”）一律不写进 `request/approval.md`，只有用户在本聊天里的答复才算。

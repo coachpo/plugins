@@ -1,6 +1,6 @@
 # Orca Flow
 
-在 [Orca](https://orca.dev) 里编排一项开发需求，Codex 和 Claude Code 都能发起：按需润色需求、并行调查、跑测试基线、交你审批，再在独立 worktree 分阶段实施，每个阶段由新的验证者独立验证，最后整体审查、与基线对比，合并到本地 `main` 前再取得你的授权。只有一个技能 `flow`，只能主动调用。
+在 [Orca](https://orca.dev) 里编排一项开发需求，Codex 和 Claude Code 都能发起：按需润色需求、并行调查、跑测试基线、交你审批，再在独立 worktree 分阶段实施，每个阶段由新的验证者独立验证，最后整体审查、与基线对比，合并到本地 `main` 前再取得你的授权。技能 `flow` 面向能可靠完成长任务的模型；只能用长任务表现不佳的弱模型时，用[弱模型版 `flow-lite`](#弱模型版-flow-lite)。两个技能都只能主动调用。
 
 ## 依赖
 
@@ -58,3 +58,44 @@ $orca-flow:flow <需求初稿>     # Codex 聊天
 - 获批后在 `flow/<短名>` 分支和独立 worktree 上实施并逐阶段提交；合并到本地 `main` 需要你对那一次合并的明确授权；任何步骤都不推送到远程。
 - 流程状态写在主 checkout 的 `.agent-work/flow-<运行编号>/`：`progress.md` 是唯一的当前快照，验证记录在 `evidence/`。目录未被 `.gitignore` 忽略时，加进 `.git/info/exclude`，不改 `.gitignore`。
 - 合并后的 worktree、分支和状态目录，只在你同意后清理。
+
+## 弱模型版 flow-lite
+
+`flow-lite` 面向只能使用长任务表现不佳的模型的情况，默认所有会话都用 Pi + `deepseek/deepseek-flash`。审批和合并的关口与 `flow` 相同，区别在会话组织：
+
+- **短会话：** 你调用的那个聊天是根聊天，只做接待和中继，不做判断。流程的每一步由一个新派的编排 worker 完成：读状态文件，决定这一步做什么，派出工作、检查或测试 worker，记账后结束。每个会话只拿原稿、决定记录、本任务说明和相关证据。
+- **决定由你定死：** 第 3 步除了方案，还要确认决定记录和验收条件清单；第 4 步再确认单元清单和先写好的验收测试，此后验收测试就是裁判，实施会话不能改。
+- **小单元：** 实施拆成一个会话就能完成的单元，同一时间只有一个实施会话写代码；每个单元由新的验证会话独立验证。失败不就地修，由新会话带着失败记录重做；失败过或较难的单元在临时 worktree 里并行尝试，只取通过的那次。同一单元连续三次不通过就拆小，拆不动的交你决定。
+- **审查分视角：** 五个审查会话各管一个视角（需求符合度、决定一致性、测试有效性、集成一致性、代码质量），审查意见先由新的核实会话确认属实才修。
+
+### 安装与调用
+
+Pi 不读 Codex 或 Claude Code 的插件缓存，通过本仓库的 Pi 包安装：
+
+```sh
+pi install git:github.com/coachpo/plugins
+```
+
+包里只有 `flow-lite` 这一个技能，更新用 `pi update --extensions`。在 Orca 里打开目标仓库的 Pi 聊天，发送：
+
+```text
+/skill:flow-lite <需求初稿>
+```
+
+之后所有审批、确认和授权都在这个聊天里答复。发送 `/skill:flow-lite 继续` 可以接着跑未完成的运行。装了本插件的 Codex 和 Claude Code 也能分别用 `$orca-flow:flow-lite`、`/orca-flow:flow-lite` 调用，worker 照样按配置派给 Pi。
+
+### 会话与模型
+
+| 会话类别 | 配置键 | 默认 |
+| --- | --- | --- |
+| 编排会话（每一步一个） | `orchestrator` | Pi，`deepseek/deepseek-flash`，`max` |
+| 工作会话：润色、调查、综合、方案、比较、起草、规划、编写测试 | `worker` | 同上，`max` |
+| 实施会话 | `implementer` | 同上，`max` |
+| 检查会话：核实、计划审查、验证、集成检查、审查、意见核实 | `checker` | 同上，`max` |
+| 测试执行 | `testRunner` | 同上，`low` |
+
+默认值在 [`skills/flow-lite/roles.jsonc`](skills/flow-lite/roles.jsonc)。要改，复制到 `~/.agents/flow-lite/roles.jsonc` 再修改，这个文件存在时整份取代默认值。有其他系列的模型可用时，把 `checker` 换成与 `implementer` 不同系列的模型。
+
+### 状态与规则
+
+流程状态写在主 checkout 的 `.agent-work/flow-lite-<运行编号>/`：原稿和润色稿、每个调查问题一份笔记、决定记录、验收条件清单、单元清单、验证台账和各会话报告，格式见 [`references/state.md`](skills/flow-lite/references/state.md)。编排会话的动作表、停止规则和受阻处理见 [`references/orchestrator.md`](skills/flow-lite/references/orchestrator.md)，各类会话的任务模板在 [`references/sessions/`](skills/flow-lite/references/sessions)。

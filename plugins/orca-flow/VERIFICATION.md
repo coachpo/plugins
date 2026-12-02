@@ -28,7 +28,13 @@
 - Orca 1.4.284 的 CLI 关不掉聊天标签页：对结构化聊天，`orca terminal close --terminal <handle> --tab` 用 launch 回执的 `handle` 和 `orca agent list` 的 `paneKey` 都返回 `terminal_handle_stale`，`orca terminal list` 不列出聊天，`orca chat` 只有 `rename`。
 - 上述试跑在主 checkout 的 `.agent-work/flow-<运行编号>/` 下生成了 `progress.md`、`request/original.md`、`plan/prompts/` 和 `evidence/` 里的派发回执，覆盖到第 2 步。
 
+## flow-lite
+
+- 机制探针（写技能之前，Orca 1.4.284，Pi 1.6.1，全部会话为 Pi + `deepseek/deepseek-flash`）：Orca 的 Pi 聊天里运行 `orca orchestration run-current --json` 输出 `{"ok":true,"result":{"runId":null}}`，与 Codex 聊天相同。一个 Pi 根聊天用 `orca orchestration worker-start --agent pi` 派出 Pi 中层 worker，中层再派出 Pi 底层 worker；底层的 worker_done 唤醒了中层，中层读底层报告后发自己的 worker_done，又唤醒了根聊天，三层都按报告文件交接，约 3 分钟，没有改动仓库。根聊天中继、每一步一个编排 worker 的结构依赖的就是这两点。
+
 ## 未验证
+
+- 0.0.9 的 `flow-lite`：通过 Pi 包安装、在 Orca 的 Pi 聊天里用 `/skill:flow-lite` 调用，以及编排会话的动作表、会话模板、停止规则和临时尝试 worktree 的处理，尚未端到端试跑。
 
 - 0.0.8 在 Orca 的 Claude Code 聊天里当接待员（包括 `orca chat rename` 改 Claude 聊天的标签名），以及 `orchestrator` 配成 `claude` 时用 `/orca-flow:flow 编排 …` 开出编排者并跑完流程，尚未试跑。
 - 0.0.7 的跳过润色：初稿已写清目标、范围或约束、验收要求且结构清楚时，编排者是否跳过润色、在 `Decisions` 记下理由并在审批时说明，尚未试跑。
