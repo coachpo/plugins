@@ -31,6 +31,8 @@ disable-model-invocation: true
 
 主 checkout 是 `git rev-parse --path-format=absolute --git-common-dir` 所指目录的上一级。本聊天的会话 ID 取环境变量 `ORCA_AGENT_SESSION_ID`，不以 `orca_session_id:` 开头时加上这个前缀。
 
+运行编号是状态目录名去掉 `flow-lite-` 后的 `YYYYMMDD-HHMM-<英文短名>`，其中的英文短名叫运行短名，用在聊天和 worker 的标题里。
+
 “未完成的运行”指主 checkout 下 `.agent-work/flow-lite-*/progress.md` 中 `Now` 不是“已完成”的那些。列出时每个写运行编号（目录名去掉 `flow-lite-`）、`Goal` 的第一句和当前步骤。`.agent-work/` 里别的目录只报告，不碰。
 
 - **参数是初稿：** 建状态目录 `<主 checkout>/.agent-work/flow-lite-<YYYYMMDD-HHMM>-<英文短名>/`。建之前在主 checkout 运行 `git check-ignore -q .agent-work/`，未被忽略时把 `.agent-work/` 加进 `<git 公共目录>/info/exclude`，不改 `.gitignore`。在状态目录里：
@@ -42,6 +44,8 @@ disable-model-invocation: true
 - **参数是“继续 <运行编号>”：** 接手该运行。找不到这个状态目录或它已完成时，报告并列出未完成的运行，然后结束。
 
 **接手前检查根聊天。** 要接手的运行的 `Now` 记有别的根聊天会话 ID 时，运行 `orca agent show <那个会话 ID> --json`：`places` 不为空，说明那个根聊天还开着、可能正在推进，告诉用户回到那个聊天继续，然后结束，不派 worker。`places` 为空或查不到时，把 `Now` 里的根聊天改成本聊天的会话 ID，再进入第 3 步；编排 worker 的序号接着 `plan/prompts/` 里已有的最大序号往下编。
+
+**给本聊天改名。** 确定了要推进的运行（新建或接手）后，进入第 3 步之前运行 `"${ORCA_CLI_COMMAND:-orca}" chat rename --name '根聊天 · <运行短名> · 在此答复' --json`，让用户一眼认出该在哪里答复。改名失败只报告，不影响流程。
 
 ## 第 3 步：中继循环
 
@@ -60,7 +64,7 @@ disable-model-invocation: true
    然后运行（`<agent>`、`<model>`、`<effort>` 取配置的 `orchestrator` 项）：
 
    ```text
-   "${ORCA_CLI_COMMAND:-orca}" orchestration worker-start --environment local --spec-file <spec 文件> --worktree current --agent <agent> --model <model> --effort <effort> --task-title "flow-lite <运行编号>: 编排 <序号>" --json
+   "${ORCA_CLI_COMMAND:-orca}" orchestration worker-start --environment local --spec-file <spec 文件> --worktree current --agent <agent> --model <model> --effort <effort> --task-title "编排 #<序号> · <运行短名>" --json
    ```
 
    派出后结束回合，等 Orca 用 worker_done 唤醒你。不要轮询。

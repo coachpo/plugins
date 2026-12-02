@@ -34,8 +34,13 @@
 
 - 机制探针（写技能之前，Orca 1.4.284，Pi 1.6.1，全部会话为 Pi + `deepseek/deepseek-flash`）：Orca 的 Pi 聊天里运行 `orca orchestration run-current --json` 输出 `{"ok":true,"result":{"runId":null}}`，与 Codex 聊天相同。一个 Pi 根聊天用 `orca orchestration worker-start --agent pi` 派出 Pi 中层 worker，中层再派出 Pi 底层 worker；底层的 worker_done 唤醒了中层，中层读底层报告后发自己的 worker_done，又唤醒了根聊天，三层都按报告文件交接，约 3 分钟，没有改动仓库。根聊天中继、每一步一个编排 worker 的结构依赖的就是这两点。
 
+## 会话标题
+
+- 写技能之前：Orca 1.4.284 的 `orca agent list` 显示 worker 标签页标题就是 `--task-title`，聊天标题由 Orca 按第一条消息自动起名。在 Orca 的 Codex 聊天（`gpt-6.2-sol`）和 Pi 聊天（`deepseek/deepseek-flash`）里，各自一开始就运行 `orca chat rename --name '编排者 · rename-test-<agent> · 在此答复'`：Codex 聊天 5 秒时标题已是新名，Pi 聊天 5 秒时仍显示初稿开头、20 秒时变为新名，两者到 90 秒都没有被自动起名覆盖。
+
 ## 未验证
 
+- 0.0.13 的会话标题：编排者聊天、flow-lite 根聊天开始时改名，接待员交接后改名，以及 worker 的 `--task-title` 以中文角色名或会话名开头，尚未在完整运行里试跑。
 - 0.0.12 的 `flow-lite` 接手规则：不带参数只列出未完成的运行、`继续 <运行编号>` 才接手、根聊天还开着时让用户回到那里，尚未试跑。
 - 0.0.9 的 `flow-lite`：通过 Pi 包安装、在 Orca 的 Pi 聊天里用 `/skill:flow-lite` 调用，以及编排会话的动作表、会话模板、停止规则和临时尝试 worktree 的处理，尚未端到端试跑。
 

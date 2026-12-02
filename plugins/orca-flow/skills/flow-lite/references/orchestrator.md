@@ -22,7 +22,18 @@
    交付：把完整结果写入 {{报告路径}}，写完再发 worker_done，并用 --report-path 指向它。除这个报告和本任务明确允许的文件外不写任何文件。不派子 worker。不读状态目录里本任务没有列出的文件。
    ```
 
-4. 存为 `plan/prompts/<步骤代号>-<类型>-<对象>-<编排序号>.md`，用你 preamble 里 SUB-DISPATCH 那条命令派出，加上 `--spec-file <spec 文件> --agent <agent> --model <model> --effort <effort> --task-title "flow-lite <运行编号>: <类型> <对象>"`。`--worktree`：第 3 步批准前用 `current`；之后用实施 worktree 的 `path:<绝对路径>`；临时尝试用该尝试 worktree 的路径。
+4. 存为 `plan/prompts/<步骤代号>-<类型>-<对象>-<编排序号>.md`，用你 preamble 里 SUB-DISPATCH 那条命令派出，加上 `--spec-file <spec 文件> --agent <agent> --model <model> --effort <effort> --task-title "<会话名> · <运行短名> · <对象>"`。标题就是这个会话在 Orca 里的标签页名，会话名放最前面，用下表的中文名；`<对象>` 写问题编号、单元编号、视角或尝试序号，例如 `验证 · posctl-command-table · U2.3 第 2 次`、`审查·测试有效性 · posctl-command-table`。`--worktree`：第 3 步批准前用 `current`；之后用实施 worktree 的 `path:<绝对路径>`；临时尝试用该尝试 worktree 的路径。
+   | 类型 | 会话名 | 类型 | 会话名 |
+   | --- | --- | --- | --- |
+   | `polish` | 润色 | `plan` | 规划 |
+   | `research` | 调查 | `planreview` | 计划审查 |
+   | `factcheck` | 核实 | `testwrite` | 编写测试 |
+   | `synthesize` | 综合 | `implement` | 实施 |
+   | `propose` | 方案 | `verify` | 验证 |
+   | `compare` | 比较 | `integrate` | 集成检查 |
+   | `draft` | 起草 | `review` | 审查·<视角> |
+   | `testrun` | 测试执行 | `findcheck` | 意见核实 |
+
 5. 派出后结束回合，等 Orca 用 worker_done 唤醒你，不要轮询。被唤醒后读报告文件全文；报告不存在或为空，按该会话失败处理。
 
 ## 动作表

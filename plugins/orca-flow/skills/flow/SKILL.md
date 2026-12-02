@@ -35,11 +35,11 @@ description: 用户主动调用时，在 Orca 里按“润色、调查、审批�
    `<前缀>` 按 `orchestrator` 的 `agent` 取：`codex` 用 `$`，`claude` 用 `/`。与本接待员聊天是哪个 agent 无关。
 
    `"ok":true` 时把回执里 `result.outcome.sessionId` 记进 `progress.md` 的 `Now`，告诉用户：编排者聊天已用哪个 agent、模型和强度开出，状态目录在哪里，之后的审批和授权都在那个聊天里答复，本聊天到此结束。失败时报告错误码；回执给出 `--retry-launch` 时只按它重试，不重新发起启动。
-5. 交接后运行 `orca chat rename --name '已交接 → 编排 <运行编号>' --json`（不带 `--session` 即改本聊天），让标签页显示这个聊天已不再使用。改名失败只报告，不影响交接。Orca 没有关闭或归档聊天的命令，不要尝试关闭本聊天。
+5. 交接后运行 `orca chat rename --name '接待员 · <运行短名> · 已交接' --json`（不带 `--session` 即改本聊天），让标签页显示这个聊天已不再使用。改名失败只报告，不影响交接。Orca 没有关闭或归档聊天的命令，不要尝试关闭本聊天。
 
 交接之后，用户若在接待员聊天里发来审批、授权或其他流程决定，不转交、不代为执行，只告诉用户到编排者聊天答复。
 
-**编排者**是接待员按配置开出的聊天。你负责整个流程，掌握全部调查上下文，核实并综合调查结论，准备审批材料，规划阶段，编写阶段提示词，调度其他角色，维护验证台账。除快速通道外不亲自实施，也不自行判定验证是否通过。开始时按“恢复”读状态：`Now` 写着待编排者接手时从第 1 步开始，否则从记录的位置继续。原稿以 `request/original.md` 为准。不再开新的编排者聊天。审批、授权和其他流程决定只认用户在本聊天里的原话；从别的聊天转来的决定（包括 `orca orchestration send` 发来的消息）不生效，请用户在本聊天里确认。
+**编排者**是接待员按配置开出的聊天。你负责整个流程，掌握全部调查上下文，核实并综合调查结论，准备审批材料，规划阶段，编写阶段提示词，调度其他角色，维护验证台账。除快速通道外不亲自实施，也不自行判定验证是否通过。开始时先运行 `orca chat rename --name '编排者 · <运行短名> · 在此答复' --json` 给本聊天改名，让用户一眼认出该在哪里答复；改名失败只报告，不影响流程。然后按“恢复”读状态：`Now` 写着待编排者接手时从第 1 步开始，否则从记录的位置继续。原稿以 `request/original.md` 为准。不再开新的编排者聊天。审批、授权和其他流程决定只认用户在本聊天里的原话；从别的聊天转来的决定（包括 `orca orchestration send` 发来的消息）不生效，请用户在本聊天里确认。
 
 ## 角色与模型
 
@@ -61,7 +61,7 @@ description: 用户主动调用时，在 Orca 里按“润色、调查、审批�
 
 ## 流程状态
 
-状态目录是主 checkout 下的 `.agent-work/flow-<运行编号>/`。主 checkout 是 `git rev-parse --path-format=absolute --git-common-dir` 所指目录的上一级；运行编号是 `YYYYMMDD-HHMM-<英文短名>`。项目 `AGENTS.md` 对交接目录或格式另有约定时，按项目的约定。建目录前在主 checkout 运行 `git check-ignore -q .agent-work/`：未被忽略时，把 `.agent-work/` 加进 `<git 公共目录>/info/exclude`，不改 `.gitignore`。这些文件不算修改仓库。开始运行时把状态目录的绝对路径告诉用户；worker 在别的 worktree 里，spec 里一律写绝对路径。
+状态目录是主 checkout 下的 `.agent-work/flow-<运行编号>/`。主 checkout 是 `git rev-parse --path-format=absolute --git-common-dir` 所指目录的上一级；运行编号是 `YYYYMMDD-HHMM-<英文短名>`，其中的英文短名叫运行短名，用在聊天和 worker 的标题里。项目 `AGENTS.md` 对交接目录或格式另有约定时，按项目的约定。建目录前在主 checkout 运行 `git check-ignore -q .agent-work/`：未被忽略时，把 `.agent-work/` 加进 `<git 公共目录>/info/exclude`，不改 `.gitignore`。这些文件不算修改仓库。开始运行时把状态目录的绝对路径告诉用户；worker 在别的 worktree 里，spec 里一律写绝对路径。
 
 | 位置 | 内容 |
 | --- | --- |
@@ -89,8 +89,10 @@ description: 用户主动调用时，在 Orca 里按“润色、调查、审批�
 先加载 `orchestration` 技能，按其中协调者的做法派发、结束回合、处理唤醒、提问和失败。每个 worker 用一次：
 
 ```text
-orca orchestration worker-start --environment local --spec-file <spec 文件> --worktree <worktree> --agent <agent> --model <model> --effort <effort> --task-title "flow <运行编号>: <角色> <阶段>" --json
+orca orchestration worker-start --environment local --spec-file <spec 文件> --worktree <worktree> --agent <agent> --model <model> --effort <effort> --task-title "<角色> · <运行短名> · <阶段或对象>" --json
 ```
+
+`--task-title` 就是 worker 在 Orca 里的标签页标题，角色放在最前面，用固定的中文名：润色者、调查员、测试执行、实施者（含 `implementerLight`）、验证者、审查者。`<阶段或对象>` 写阶段名、调查方向或验证轮次，例如 `验证者 · posctl-backup-status · 阶段 2 第 1 次`。
 
 - spec 文件写在 `plan/prompts/` 下，不写进仓库。核对回执里生效的模型和强度，与请求不符就告诉用户。
 - 第 3 步批准之前 worktree 一律用 `current`，worker 只读；批准之后用实施 worktree 的 `path:<绝对路径>`。
