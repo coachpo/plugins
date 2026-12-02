@@ -45,7 +45,7 @@ disable-model-invocation: true
 
 **接手前检查根聊天。** 要接手的运行的 `Now` 记有别的根聊天会话 ID 时，运行 `orca agent show <那个会话 ID> --json`：`places` 不为空，说明那个根聊天还开着、可能正在推进，告诉用户回到那个聊天继续，然后结束，不派 worker。`places` 为空或查不到时，把 `Now` 里的根聊天改成本聊天的会话 ID，再进入第 3 步；编排 worker 的序号接着 `plan/prompts/` 里已有的最大序号往下编。
 
-**给本聊天改名。** 确定了要推进的运行（新建或接手）后，进入第 3 步之前运行 `"${ORCA_CLI_COMMAND:-orca}" chat rename --name '根聊天 · <运行短名> · 在此答复' --json`，让用户一眼认出该在哪里答复。改名失败只报告，不影响流程。
+**给本聊天改名。** 确定了要推进的运行（新建或接手）后，进入第 3 步之前运行 `"${ORCA_CLI_COMMAND:-orca}" chat rename --name '📮 答复 · <运行短名>' --json`，让用户一眼认出该在哪里答复。改名失败只报告，不影响流程。
 
 ## 第 3 步：中继循环
 
