@@ -6,6 +6,8 @@
 
 - 0.0.1：Codex CLI 0.172.0 在空白的临时 `CODEX_HOME` 下添加本地市场后，`codex plugin list` 列出 `orca-flow@coachpo`；`codex plugin add orca-flow@coachpo` 安装到 `plugins/cache/coachpo/orca-flow/0.0.1/`，缓存包含 `plugin.json`、`README.md`、`LICENSE` 和 `skills/flow/` 下的 `SKILL.md`、`roles.jsonc`、`agents/openai.yaml`。`plugin.json` 与 `.agents/plugins/marketplace.json` 可解析。
 
+- 0.0.1 从 GitHub `main` 安装后，在 Orca 的 Codex 聊天里发送不带初稿的 `$orca-flow:flow`：会话记录显示注入的技能是 `orca-flow:flow`，路径指向插件缓存里的 `skills/flow/SKILL.md`；编排者检查主 checkout 的 `.agent-work/` 后回复没有可恢复的运行并请求初稿，`.agent-work/` 里其他任务的目录未被改动。
+
 ## 端到端试跑
 
 以下试跑用的是登记为插件之前、放在 `~/.agents/skills/flow` 的版本（调用名 `$flow`，状态目录在 `.git/flow/`），目标仓库是一个本地项目，编排者为 Orca 1.4.284 中的 Codex `gpt-6.2-sol`（high），worker 按默认 `roles.jsonc` 派发。
@@ -16,4 +18,3 @@
 ## 未验证
 
 - 当前版本的状态目录布局（`.agent-work/flow-<运行编号>/`、`progress.md`、`evidence/`）和 `~/.agents/flow/roles.jsonc` 用户覆盖，尚未端到端试跑。
-- 安装后以 `$orca-flow:flow` 调用的路径。
