@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "orca-flow",
   "displayName": "Orca Flow",
-  "version": "0.0.17",
+  "version": "0.0.18",
   "description": "在 Orca 里编排开发需求：润色、调查、审批、分阶段实施与独立验证、整体审查、合并；另有面向弱模型的短会话版 flow-lite。",
   "author": {
     "name": "coachpo",
