@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "orca-flow",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "description": "在 Orca 里编排开发需求：润色、调查、审批、分阶段实施与独立验证、整体审查、合并；另有面向弱模型的短会话版 flow-lite。",
   "author": {
     "name": "coachpo",

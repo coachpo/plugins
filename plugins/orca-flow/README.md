@@ -88,8 +88,8 @@ pi install git:github.com/coachpo/plugins
 
 | 会话类别 | 配置键 | 默认 |
 | --- | --- | --- |
-| 编排会话（每一步一个） | `orchestrator` | Pi，`deepseek/deepseek-flash`，`max` |
-| 工作会话：润色、调查、综合、方案、比较、起草、规划、编写测试 | `worker` | 同上，`max` |
+| 编排会话（每一步一个） | `orchestrator` | Pi，`deepseek/deepseek-flash`，`high` |
+| 工作会话：润色、调查、综合、方案、比较、起草、规划、编写测试 | `worker` | 同上，`high` |
 | 实施会话 | `implementer` | 同上，`max` |
 | 检查会话：核实、计划审查、验证、集成检查、审查、意见核实 | `checker` | 同上，`max` |
 | 测试执行 | `testRunner` | 同上，`low` |
