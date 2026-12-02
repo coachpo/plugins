@@ -15,13 +15,13 @@ codex plugin marketplace add coachpo/plugins --ref main
 codex plugin add orca-flow@coachpo
 ```
 
-安装或更新后新建 Codex 对话。在 Orca 里打开目标仓库的 Codex 聊天，把推理强度选为 high，然后发送：
+安装或更新后新建 Codex 对话。在 Orca 里打开目标仓库的任意 Codex 聊天，模型和推理强度不限，发送：
 
 ```text
 $orca-flow:flow <需求初稿>
 ```
 
-初稿可以只有一句话，也可以是几段想法。发送 `$orca-flow:flow 继续` 会找到未完成的运行并从状态快照恢复。
+这个聊天只当接待员：它校验角色配置，建好状态目录并原样存下初稿，然后按配置里的 `orchestrator` 新开一个编排者聊天，之后的审批和授权都在编排者聊天里答复。初稿可以只有一句话，也可以是几段想法。发送 `$orca-flow:flow 继续` 会找到未完成的运行：它的编排者聊天还开着就让你回到那里，否则新开一个编排者聊天从状态快照恢复。
 
 ## 角色与模型
 
@@ -29,6 +29,7 @@ $orca-flow:flow <需求初稿>
 
 | 角色 | 配置键 | 默认 |
 | --- | --- | --- |
+| 编排者 | `orchestrator` | Codex，`gpt-6.2-sol`，`high` |
 | 润色者 | `polisher` | Pi，`deepseek/deepseek-flash`，`low` |
 | 调查员 | `researcher` | Pi，`deepseek/deepseek-flash`，`high` |
 | 测试执行 | `testRunner` | Pi，`deepseek/deepseek-flash`，`low` |
@@ -37,7 +38,7 @@ $orca-flow:flow <需求初稿>
 | 验证者 | `verifier` | Codex，`gpt-6.2-sol`，`high` |
 | 审查者 | `reviewer` | Codex，`gpt-6.2-sol`，`xhigh` |
 
-默认值在 [`skills/flow/roles.jsonc`](skills/flow/roles.jsonc)。要改，把它复制到 `~/.agents/flow/roles.jsonc` 再修改；这个文件存在时整份取代默认值，插件更新不会覆盖它。编排者本身是你打开的 Codex 聊天，不在配置里。配置缺项、agent 未安装或 Pi 模型不支持所写的思考级别时，流程开始前就停下报告。
+默认值在 [`skills/flow/roles.jsonc`](skills/flow/roles.jsonc)。要改，把它复制到 `~/.agents/flow/roles.jsonc` 再修改；这个文件存在时整份取代默认值，插件更新不会覆盖它；覆盖文件要包含全部八项，包括 `orchestrator`。配置缺项、agent 未安装或 Pi 模型不支持所写的思考级别时，流程开始前就停下报告。
 
 ## 流程与边界
 

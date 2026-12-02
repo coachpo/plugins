@@ -1,24 +1,44 @@
 ---
 name: flow
-description: 用户主动调用时，在 Orca 里按“润色、调查、审批、规划、分阶段实施与独立验证、整体审查、合并”的流程处理一项开发需求。你是编排者，按 roles.jsonc 派 worker，流程状态落盘到 .agent-work。
+description: 用户主动调用时，在 Orca 里按“润色、调查、审批、规划、分阶段实施与独立验证、整体审查、合并”的流程处理一项开发需求。接待的聊天按 roles.jsonc 新开编排者聊天，编排者派 worker，流程状态落盘到 .agent-work。
 ---
 
 # 开发需求流程
 
-只接受用户对本技能的主动调用。调用参数是需求初稿，可以只有一句话，也可以是几段初步想法。参数为空或是“继续”时，先找未完成的运行（见“流程状态”），有就按恢复规则继续，没有就请用户提供初稿。
+只接受用户对本技能的主动调用。调用参数是需求初稿，可以只有一句话，也可以是几段初步想法；也可以为空或是“继续”。
 
 **先确认在 Orca 里。** 每次被调用，在做任何其他事（包括读配置、找运行、建目录）之前，运行 `"${ORCA_CLI_COMMAND:-orca}" orchestration run-current --json`。这条命令只显示当前绑定的 Run，不改任何东西。输出 `"ok":true`（`runId` 为 null 也算）才继续。命令不存在、输出 `"ok":false`（在 Orca 之外是 `no_active_sender_terminal`，Orca 没在运行是 `runtime_unavailable`）或无法解析时，立即停下，告诉用户：本技能要在 Orca 的 Codex 聊天里调用，且 Orca 要在运行；附上错误码，不建目录、不派 worker、不做别的。
 
-你是**编排者**：本 Orca 聊天里的 Codex。你负责整个流程，掌握全部调查上下文，核实并综合调查结论，准备审批材料，规划阶段，编写阶段提示词，调度其他角色，维护验证台账。除快速通道外不亲自实施，也不自行判定验证是否通过。
+调用本技能即授权按本流程新开编排者聊天、派发 worker、写流程状态目录、在用户批准后建 worktree 和分支并在分支上提交。合并到本地 main 只凭用户对那一次合并的明确授权。任何步骤都不推送到远程。
 
-调用本技能即授权按本流程派发 worker、写流程状态目录、在用户批准后建 worktree 和分支并在分支上提交。合并到本地 main 只凭用户对那一次合并的明确授权。任何步骤都不推送到远程。
+## 接待与编排
+
+调用参数的第一个词单独是 `编排`、第二个词是一个已存在的状态目录绝对路径（主 checkout 下的 `.agent-work/flow-<运行编号>/`，里面有 `progress.md`）时，你是**编排者**，按“编排者”一节做事。其他情况你是**接待员**。是哪个角色只看调用参数，不看本聊天用的模型或推理强度。
+
+**接待员**只负责开出编排者聊天，不分析初稿、不调查、不派 worker、不改仓库：
+
+1. 读角色配置并按“角色与模型”校验全部八项，有问题就停下报告。
+2. 确定运行：
+   - 参数是初稿：按“流程状态”建状态目录，把参数原文一字不改地写入 `request/original.md`，写初始 `progress.md`（`Goal` 指向原稿，`Now` 写“待编排者接手”，`Next` 写“编排者从第 1 步开始”）。
+   - 参数为空或是“继续”：列出主 checkout 下 `.agent-work/flow-*/progress.md` 中未完成的运行。没有就请用户提供初稿后结束；不止一个就列出来请用户选，等答复；选定的那个就是本次的状态目录。
+3. `progress.md` 记有编排者聊天的 Orca 会话 ID 时，先运行 `orca agent show <会话 ID> --json`：`places` 不为空，说明那个聊天还开着，告诉用户回到那里继续，不再开新的。
+4. 用 `orchestrator` 配置开编排者聊天：
+
+   ```text
+   orca agent launch --agent <agent> --model <model> --effort <effort> --worktree path:<主 checkout 绝对路径> --focus --prompt '$orca-flow:flow 编排 <状态目录绝对路径>' --json
+   ```
+
+   `"ok":true` 时把回执里 `result.outcome.sessionId` 记进 `progress.md` 的 `Now`，告诉用户：编排者聊天已用哪个 agent、模型和强度开出，状态目录在哪里，之后的审批和授权都在那个聊天里答复，本聊天到此结束。失败时报告错误码；回执给出 `--retry-launch` 时只按它重试，不重新发起启动。
+
+**编排者**是接待员按配置开出的聊天。你负责整个流程，掌握全部调查上下文，核实并综合调查结论，准备审批材料，规划阶段，编写阶段提示词，调度其他角色，维护验证台账。除快速通道外不亲自实施，也不自行判定验证是否通过。开始时按“恢复”读状态：`Now` 写着待编排者接手时从第 1 步开始，否则从记录的位置继续。原稿以 `request/original.md` 为准。不再开新的编排者聊天。
 
 ## 角色与模型
 
-派发前读角色配置：`~/.agents/flow/roles.jsonc` 存在时用它（用户覆盖），否则用本技能目录下的 `roles.jsonc`（插件默认值）。用户覆盖文件整份取代默认值，不逐项合并；开始运行时告诉用户用的是哪一份。两份都是去掉 `//` 注释后的 JSON，按角色取 `agent`、`model`、`effort`：
+角色配置：`~/.agents/flow/roles.jsonc` 存在时用它（用户覆盖），否则用本技能目录下的 `roles.jsonc`（插件默认值）。用户覆盖文件整份取代默认值，不逐项合并；接待员开编排者前、编排者派发前都读它，开始运行时告诉用户用的是哪一份。两份都是去掉 `//` 注释后的 JSON，按角色取 `agent`、`model`、`effort`：
 
 | 角色 | 配置键 |
 | --- | --- |
+| 编排者 | `orchestrator`（接待员用它开编排者聊天） |
 | 润色者 | `polisher` |
 | 调查员 | `researcher` |
 | 测试执行 | `testRunner` |
@@ -26,7 +46,7 @@ description: 用户主动调用时，在 Orca 里按“润色、调查、审批�
 | 验证者 | `verifier` |
 | 审查者 | `reviewer` |
 
-开始流程前校验配置：七个键都在，每项都有 `agent`、`model`、`effort`；`agent` 出现在 `orca agent installed` 的输出里；`agent` 为 `pi` 时，`model` 写作 `<provider>/<id>`，`effort` 必须是该模型支持的思考级别：在 `~/.pi/agent/models.json`（自定义提供方）和 `~/.pi/agent/models-store.json`（内置提供方目录）里找到该 provider 下 id 相同的模型条目，它的 `thinkingLevelMap` 中值为 null 或缺失的级别不可用；两个文件都找不到时，用 `pi --list-models <id>` 确认该 provider 下有这个模型，仍无法核实级别就停下报告。任何一项不满足就停下，告诉用户哪一项有问题，不自行换模型。
+开始流程前校验配置：八个键都在，每项都有 `agent`、`model`、`effort`；`agent` 出现在 `orca agent installed` 的输出里；`agent` 为 `pi` 时，`model` 写作 `<provider>/<id>`，`effort` 必须是该模型支持的思考级别：在 `~/.pi/agent/models.json`（自定义提供方）和 `~/.pi/agent/models-store.json`（内置提供方目录）里找到该 provider 下 id 相同的模型条目，它的 `thinkingLevelMap` 中值为 null 或缺失的级别不可用；两个文件都找不到时，用 `pi --list-models <id>` 确认该 provider 下有这个模型，仍无法核实级别就停下报告。任何一项不满足就停下，告诉用户哪一项有问题，不自行换模型。
 
 `effort` 是默认值。规划阶段时可按难度调整实施者的强度，并把理由写进阶段计划：`low` 方法明确、需要核对的假设很少；`medium` 多个有界步骤、验证常规；`high` 复杂的跨模块因果、相互竞争的假设或微妙的边界；`xhigh` 相互作用的约束、需要把多个相互依赖的发现连起来；`max` 多个相互依赖的困难判断。Pi 只能取它支持的级别。
 

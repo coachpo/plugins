@@ -19,4 +19,6 @@
 
 ## 未验证
 
+- 0.0.3 的接待员：在任意 Codex 聊天里调用后，能否按 `orchestrator` 配置开出编排者聊天、新聊天能否按 `编排 <状态目录>` 进入编排者角色并从第 1 步开始，以及“继续”时用 `orca agent show` 判断旧编排者聊天是否还开着，都尚未在 Orca 中端到端试跑。已核实的前提：`orca agent launch --model gpt-6.2-sol --effort high` 开出的 Codex 聊天在会话记录里是 high；launch 回执的 `sessionId` 可直接传给 `orca agent show`，聊天关闭后 `places` 为空。
+
 - 当前版本的状态目录布局（`.agent-work/flow-<运行编号>/`、`progress.md`、`evidence/`）和 `~/.agents/flow/roles.jsonc` 用户覆盖，尚未端到端试跑。
