@@ -1,0 +1,15 @@
+{
+  // flow 各角色派发时用的 Orca agent、模型和推理强度的默认值。编排者本身是用户打开的 Codex 聊天，不在此配置。
+  // 要改配置，把本文件复制到 ~/.agents/flow/roles.jsonc 再修改；该文件存在时整份取代本文件。
+  // 约定：中/小模型 = Pi + deepseek-flash；SOTA 模型 = Codex + gpt-6.2-sol。
+  // Pi 的 effort 会被 Orca 转成 --thinking；deepseek-flash 只支持 off/low/high/max。
+  // effort 是默认值，编排者可按阶段难度调整并在阶段计划里写明理由。
+  "polisher":         { "agent": "pi",    "model": "deepseek/deepseek-flash", "effort": "low" },
+  "researcher":       { "agent": "pi",    "model": "deepseek/deepseek-flash", "effort": "high" },
+  "testRunner":       { "agent": "pi",    "model": "deepseek/deepseek-flash", "effort": "low" },
+  "implementer":      { "agent": "codex", "model": "gpt-6.2-sol",             "effort": "medium" },
+  // 纯机械性阶段（批量重命名、按既定模式补样板代码），编排者在阶段计划中写明理由后改派
+  "implementerLight": { "agent": "pi",    "model": "deepseek/deepseek-flash", "effort": "low" },
+  "verifier":         { "agent": "codex", "model": "gpt-6.2-sol",             "effort": "high" },
+  "reviewer":         { "agent": "codex", "model": "gpt-6.2-sol",             "effort": "xhigh" }
+}
