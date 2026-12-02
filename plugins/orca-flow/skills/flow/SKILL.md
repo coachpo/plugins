@@ -1,5 +1,6 @@
 ---
 name: flow
+disable-model-invocation: true
 description: 用户主动调用时，在 Orca 里按“润色、调查、审批、规划、分阶段实施与独立验证、整体审查、合并”的流程处理一项开发需求。接待的聊天按 roles.jsonc 新开编排者聊天，编排者派 worker，流程状态落盘到 .agent-work。
 ---
 
@@ -7,7 +8,7 @@ description: 用户主动调用时，在 Orca 里按“润色、调查、审批�
 
 只接受用户对本技能的主动调用。调用参数是需求初稿，可以只有一句话，也可以是几段初步想法；也可以为空或是“继续”。
 
-**先确认在 Orca 里。** 每次被调用，在做任何其他事（包括读配置、找运行、建目录）之前，运行 `"${ORCA_CLI_COMMAND:-orca}" orchestration run-current --json`。这条命令只显示当前绑定的 Run，不改任何东西。输出 `"ok":true`（`runId` 为 null 也算）才继续。命令不存在、输出 `"ok":false`（在 Orca 之外是 `no_active_sender_terminal`，Orca 没在运行是 `runtime_unavailable`）或无法解析时，立即停下，告诉用户：本技能要在 Orca 的 Codex 聊天里调用，且 Orca 要在运行；附上错误码，不建目录、不派 worker、不做别的。
+**先确认在 Orca 里。** 每次被调用，在做任何其他事（包括读配置、找运行、建目录）之前，运行 `"${ORCA_CLI_COMMAND:-orca}" orchestration run-current --json`。这条命令只显示当前绑定的 Run，不改任何东西。输出 `"ok":true`（`runId` 为 null 也算）才继续。命令不存在、输出 `"ok":false`（在 Orca 之外是 `no_active_sender_terminal`，Orca 没在运行是 `runtime_unavailable`）或无法解析时，立即停下，告诉用户：本技能要在 Orca 的 Codex 或 Claude 聊天里调用，且 Orca 要在运行；附上错误码，不建目录、不派 worker、不做别的。
 
 调用本技能即授权按本流程新开编排者聊天、派发 worker、写流程状态目录、在用户批准后建 worktree 和分支并在分支上提交。合并到本地 main 只凭用户对那一次合并的明确授权。任何步骤都不推送到远程。
 
@@ -25,8 +26,10 @@ description: 用户主动调用时，在 Orca 里按“润色、调查、审批�
 4. 用 `orchestrator` 配置开编排者聊天：
 
    ```text
-   orca agent launch --agent <agent> --model <model> --effort <effort> --worktree path:<主 checkout 绝对路径> --focus --prompt '$orca-flow:flow 编排 <状态目录绝对路径>' --json
+   orca agent launch --agent <agent> --model <model> --effort <effort> --worktree path:<主 checkout 绝对路径> --focus --prompt '<前缀>orca-flow:flow 编排 <状态目录绝对路径>' --json
    ```
+
+   `<前缀>` 按 `orchestrator` 的 `agent` 取：`codex` 用 `$`，`claude` 用 `/`。与本接待员聊天是哪个 agent 无关。
 
    `"ok":true` 时把回执里 `result.outcome.sessionId` 记进 `progress.md` 的 `Now`，告诉用户：编排者聊天已用哪个 agent、模型和强度开出，状态目录在哪里，之后的审批和授权都在那个聊天里答复，本聊天到此结束。失败时报告错误码；回执给出 `--retry-launch` 时只按它重试，不重新发起启动。
 5. 交接后运行 `orca chat rename --name '已交接 → 编排 <运行编号>' --json`（不带 `--session` 即改本聊天），让标签页显示这个聊天已不再使用。改名失败只报告，不影响交接。Orca 没有关闭或归档聊天的命令，不要尝试关闭本聊天。
@@ -49,7 +52,7 @@ description: 用户主动调用时，在 Orca 里按“润色、调查、审批�
 | 验证者 | `verifier` |
 | 审查者 | `reviewer` |
 
-开始流程前校验配置：八个键都在，每项都有 `agent`、`model`、`effort`；`agent` 出现在 `orca agent installed` 的输出里；`agent` 为 `pi` 时，`model` 写作 `<provider>/<id>`，`effort` 必须是该模型支持的思考级别：在 `~/.pi/agent/models.json`（自定义提供方）和 `~/.pi/agent/models-store.json`（内置提供方目录）里找到该 provider 下 id 相同的模型条目，它的 `thinkingLevelMap` 中值为 null 或缺失的级别不可用；两个文件都找不到时，用 `pi --list-models <id>` 确认该 provider 下有这个模型，仍无法核实级别就停下报告。任何一项不满足就停下，告诉用户哪一项有问题，不自行换模型。
+开始流程前校验配置：八个键都在，每项都有 `agent`、`model`、`effort`；`agent` 出现在 `orca agent installed` 的输出里；`orchestrator` 的 `agent` 只能是 `codex` 或 `claude`，因为编排者聊天要能调用本技能；`agent` 为 `pi` 时，`model` 写作 `<provider>/<id>`，`effort` 必须是该模型支持的思考级别：在 `~/.pi/agent/models.json`（自定义提供方）和 `~/.pi/agent/models-store.json`（内置提供方目录）里找到该 provider 下 id 相同的模型条目，它的 `thinkingLevelMap` 中值为 null 或缺失的级别不可用；两个文件都找不到时，用 `pi --list-models <id>` 确认该 provider 下有这个模型，仍无法核实级别就停下报告。任何一项不满足就停下，告诉用户哪一项有问题，不自行换模型。
 
 `effort` 是默认值。规划阶段时可按难度调整实施者的强度，并把理由写进阶段计划：`low` 方法明确、需要核对的假设很少；`medium` 多个有界步骤、验证常规；`high` 复杂的跨模块因果、相互竞争的假设或微妙的边界；`xhigh` 相互作用的约束、需要把多个相互依赖的发现连起来；`max` 多个相互依赖的困难判断。Pi 只能取它支持的级别。
 
@@ -92,7 +95,7 @@ orca orchestration worker-start --environment local --spec-file <spec 文件> --
 - 收到 worker_done 后，必须完整运行 `orca orchestration worker-read --dispatch <id> --source transcript`（不用 head、tail 截取），核对它实际运行的命令有没有越出授权；结论以报告文件全文为准。worker-read 会截断长消息，worker 的最终聊天回答也晚于 worker_done，都不能代替报告文件。报告不存在或为空时，按 worker 未完成处理。
 - 同时在途的 worker 不超过 4 个。验证者和审查者每次都派新的 worker，不向旧 worker 发后续任务。
 - 写进 spec 的路径和事实先核实：路径用 `ls` 确认，规则和约定从实际文件里读。拿不准的写成让 worker 自己检查的事项。
-- 现在的权限下 worker 能直接写主 checkout 的 `.agent-work`。若以后 worker 改在 Codex 的 workspace-write 沙箱里运行、写不进别的 worktree，改让它写进自己 worktree 的 `.agent-work/`，再由你收进状态目录。
+- 现在的权限下 worker 能直接写主 checkout 的 `.agent-work`。若以后 worker 改在受限的沙箱里运行（例如 Codex 的 workspace-write）、写不进别的 worktree，改让它写进自己 worktree 的 `.agent-work/`，再由你收进状态目录。
 
 ## 流程
 

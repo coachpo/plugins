@@ -4,7 +4,8 @@
   // 约定：中/小模型 = Pi + deepseek-flash；SOTA 模型 = Codex + gpt-6.2-sol。
   // Pi 的 effort 会被 Orca 转成 --thinking；deepseek-flash 只支持 off/low/high/max。
   // effort 是默认值，编排者可按阶段难度调整实施者的强度并在阶段计划里写明理由。
-  // 接待员（用户调用 $orca-flow:flow 的那个聊天）按 orchestrator 新开编排者聊天，与接待聊天本身的模型和强度无关。
+  // 接待员（用户调用 $orca-flow:flow 或 /orca-flow:flow 的那个聊天）按 orchestrator 新开编排者聊天，与接待聊天本身的 agent、模型和强度无关。
+  // orchestrator 的 agent 只能是 codex 或 claude。
   "orchestrator":     { "agent": "codex", "model": "gpt-6.2-sol",             "effort": "high" },
   "polisher":         { "agent": "pi",    "model": "deepseek/deepseek-flash", "effort": "low" },
   "researcher":       { "agent": "pi",    "model": "deepseek/deepseek-flash", "effort": "high" },

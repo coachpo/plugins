@@ -10,6 +10,8 @@
 
 - 0.0.2 的“先确认在 Orca 里”检查：`orca orchestration run-current --json` 在 Orca 的 Codex 聊天里输出 `{"ok":true,"result":{"runId":null}}`，在 Orca 之外的 shell 里输出 `no_active_sender_terminal`。从 GitHub `main` 安装 0.0.2 后，在一个临时 Git 仓库用 `codex exec` 调用 `$orca-flow:flow <初稿>`，检查返回 `runtime_access_denied`（Codex 沙箱阻止连接 Orca），技能随即停下并说明要在 Orca 里调用，仓库里没有新增 `.agent-work` 或其他改动。在 Orca 的 Codex 聊天里不带初稿调用时，检查通过，之后才去找未完成的运行并请求初稿。
 
+- 0.0.8 的 Claude Code 打包：`claude plugin validate plugins/orca-flow` 和在仓库根运行的 `claude plugin validate .` 均输出 `✔ Validation passed`；两份插件清单的名称、版本和描述相同。Codex CLI 0.172.0 在空白的临时 `CODEX_HOME` 下添加本地市场后，`codex plugin list` 仍列出 `orca-flow@coachpo`。Claude Code 2.1.332 以 `--plugin-dir` 加载插件源码后，斜杠命令列表含 `orca-flow:flow`；在 Orca 之外的临时 Git 仓库里调用 `/orca-flow:flow <初稿>`，检查返回 `no_active_sender_terminal`，技能停下并提示要在 Orca 的 Codex 或 Claude 聊天里调用，仓库没有新增 `.agent-work` 或其他改动。
+
 ## 端到端试跑
 
 以下试跑用的是登记为插件之前、放在 `~/.agents/skills/flow` 的版本（调用名 `$flow`，状态目录在 `.git/flow/`），目标仓库是一个本地项目，编排者为 Orca 1.4.284 中的 Codex `gpt-6.2-sol`（high），worker 按默认 `roles.jsonc` 派发。
@@ -28,6 +30,7 @@
 
 ## 未验证
 
+- 0.0.8 在 Orca 的 Claude Code 聊天里当接待员（包括 `orca chat rename` 改 Claude 聊天的标签名），以及 `orchestrator` 配成 `claude` 时用 `/orca-flow:flow 编排 …` 开出编排者并跑完流程，尚未试跑。
 - 0.0.7 的跳过润色：初稿已写清目标、范围或约束、验收要求且结构清楚时，编排者是否跳过润色、在 `Decisions` 记下理由并在审批时说明，尚未试跑。
 - 0.0.6 的合并后清理：请用户决定是否删状态目录的那条消息先给出汇总要点、证据依赖和长期结论，尚未试跑。0.0.5 试跑中编排者在请用户选择时只报告了合并结果，用户同意后即删除状态目录；删除只限该运行目录，`.agent-work/` 里其他任务的目录未被改动。
 - 0.0.5 的“交接后不转交审批”：用户在已交接的接待员聊天里发审批时接待员是否只提示去编排者聊天，以及编排者是否拒绝采信别处转来的决定，尚未试跑。0.0.3 试跑中用户的批准发到了接待员聊天，当时的接待员用 `orca orchestration send` 转交，编排者用 `orca agent read` 核对原话后执行，0.0.5 的规则针对的就是这种情况。
