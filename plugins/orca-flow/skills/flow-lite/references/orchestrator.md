@@ -9,7 +9,7 @@
 1. **恢复。** 读 `progress.md`，按 `Next` 找到下面动作表里对应的步骤代号。只读这一步需要的文件。根聊天给的 spec 里写了“上一个编排会话没有交回有效报告”时，先核对 `evidence/ledger.md` 最后几行、相关报告文件和实施 worktree 的 `git status`、`git log -3`，确认上一个动作做到了哪里，已经生效的不重做。快照和历史记录不构成授权。
 2. **做这一个动作。** 需要派会话时按“派发会话”一节做，同一批最多 4 个，都结束后再往下。
 3. **检查副作用。** 只读会话：派发前后各记一次主 checkout 和实施 worktree 的 `git status --porcelain`，前后不同就把该会话记为失败；测试执行会产生构建产物，只比较已跟踪文件（`git status --porcelain --untracked-files=no`）。实施和测试编写会话：用 `git diff --stat <派发前的提交>..HEAD` 看改动的文件，超出该单元“范围”的记为失败，并写明越界的文件。
-4. **记账。** 每个会话在 `evidence/ledger.md` 记一行；按结果更新 `units.md`；整份覆盖 `progress.md`，写好新的 `Now` 和 `Next`。
+4. **记账。** 每个会话在 `evidence/ledger.md` 记一行；按结果更新 `units.md`；整份覆盖 `progress.md`，写好新的 `Now` 和 `Next`；`Now` 里的“根聊天：<会话 ID>”一行原样保留。
 5. **写编排报告并结束。** 格式见文末。
 
 ## 派发会话

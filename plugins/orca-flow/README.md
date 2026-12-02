@@ -82,7 +82,7 @@ pi install git:github.com/coachpo/plugins
 /skill:flow-lite <需求初稿>
 ```
 
-之后所有审批、确认和授权都在这个聊天里答复。发送 `/skill:flow-lite 继续` 可以接着跑未完成的运行。装了本插件的 Codex 和 Claude Code 也能分别用 `$orca-flow:flow-lite`、`/orca-flow:flow-lite` 调用，worker 照样按配置派给 Pi。
+之后所有审批、确认和授权都在这个聊天里答复。不带参数调用只列出未完成的运行，不会接手任何一个；要接手，发送 `/skill:flow-lite 继续 <运行编号>`。只写“继续”时，只有一个未完成的运行才直接接手，有多个就列出来让你指定。那个运行的根聊天还开着时，会让你回到那里，不会两个聊天同时推进。装了本插件的 Codex 和 Claude Code 也能分别用 `$orca-flow:flow-lite`、`/orca-flow:flow-lite` 调用，worker 照样按配置派给 Pi。
 
 ### 会话与模型
 

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # 开发需求流程（弱模型版）
 
-只接受用户对本技能的主动调用（Pi 里是 `/skill:flow-lite`）。调用参数是需求初稿，可以只有一句话，也可以是几段初步想法；也可以为空或是“继续”。
+只接受用户对本技能的主动调用（Pi 里是 `/skill:flow-lite`）。调用参数是需求初稿，可以只有一句话，也可以是几段初步想法；也可以为空、是“继续”或“继续 <运行编号>”。
 
 你是**根聊天**：只做接待和中继，不分析需求、不调查、不规划、不实施、不判定任何结果。每一步的判断都交给你派出的编排 worker，编排 worker 再派工作、检查和测试 worker。
 
@@ -29,13 +29,19 @@ disable-model-invocation: true
 
 ## 第 2 步：确定运行
 
-主 checkout 是 `git rev-parse --path-format=absolute --git-common-dir` 所指目录的上一级。
+主 checkout 是 `git rev-parse --path-format=absolute --git-common-dir` 所指目录的上一级。本聊天的会话 ID 取环境变量 `ORCA_AGENT_SESSION_ID`，不以 `orca_session_id:` 开头时加上这个前缀。
+
+“未完成的运行”指主 checkout 下 `.agent-work/flow-lite-*/progress.md` 中 `Now` 不是“已完成”的那些。列出时每个写运行编号（目录名去掉 `flow-lite-`）、`Goal` 的第一句和当前步骤。`.agent-work/` 里别的目录只报告，不碰。
 
 - **参数是初稿：** 建状态目录 `<主 checkout>/.agent-work/flow-lite-<YYYYMMDD-HHMM>-<英文短名>/`。建之前在主 checkout 运行 `git check-ignore -q .agent-work/`，未被忽略时把 `.agent-work/` 加进 `<git 公共目录>/info/exclude`，不改 `.gitignore`。在状态目录里：
   - 把参数原文一字不改地写入 `request/original.md`；
-  - 写 `progress.md`，内容按 `references/state.md` 的格式，`Now` 写“步骤 1 待开始”，`Next` 写“编排会话执行步骤 1”。
+  - 写 `progress.md`，内容按 `references/state.md` 的格式，`Now` 写“步骤 1 待开始”和“根聊天：<本聊天的会话 ID>”，`Next` 写“编排会话执行步骤 1”。
   - 把状态目录的绝对路径告诉用户。
-- **参数为空或是“继续”：** 列出主 checkout 下 `.agent-work/flow-lite-*/progress.md` 中 `Now` 不是“已完成”的运行。没有就请用户提供初稿后结束；不止一个就列出来请用户选，等答复。选定的就是本次的状态目录。`.agent-work/` 里别的目录只报告，不碰。
+- **参数为空：** 不接手任何运行，不建目录，不派 worker。列出未完成的运行，告诉用户：要接手某个就用本聊天的调用方式发送 `继续 <运行编号>`，要开新运行就带上初稿再调用；没有未完成的运行时只请用户提供初稿。然后结束。
+- **参数是“继续”：** 没有未完成的运行就请用户提供初稿后结束；只有一个就接手它；不止一个就列出来，请用户用 `继续 <运行编号>` 指定，然后结束。
+- **参数是“继续 <运行编号>”：** 接手该运行。找不到这个状态目录或它已完成时，报告并列出未完成的运行，然后结束。
+
+**接手前检查根聊天。** 要接手的运行的 `Now` 记有别的根聊天会话 ID 时，运行 `orca agent show <那个会话 ID> --json`：`places` 不为空，说明那个根聊天还开着、可能正在推进，告诉用户回到那个聊天继续，然后结束，不派 worker。`places` 为空或查不到时，把 `Now` 里的根聊天改成本聊天的会话 ID，再进入第 3 步；编排 worker 的序号接着 `plan/prompts/` 里已有的最大序号往下编。
 
 ## 第 3 步：中继循环
 

@@ -24,7 +24,7 @@
 
 1. `Goal`：需求目标，指向 `request/original.md`；第 3 步后加上已确认的范围和 `acceptance.md`。
 2. `Done`：已完成的步骤和已成立的结论，每行一项，引用支撑它的 `evidence/` 或 `research/` 文件。
-3. `Now`：当前步骤代号（见 `orchestrator.md` 的动作表）、基线提交、实施分支与 worktree 路径、未结束的临时尝试 worktree、阻塞。运行结束时写“已完成”。
+3. `Now`：“根聊天：<会话 ID>”一行（根聊天写入，每次覆盖都原样保留）、当前步骤代号（见 `orchestrator.md` 的动作表）、基线提交、实施分支与 worktree 路径、未结束的临时尝试 worktree、阻塞。运行结束时写“已完成”。
 4. `Next`：下一个动作的步骤代号，以及执行前须满足的条件。
 5. `Decisions`：每行一项，影响后续判断的决定（含跳过润色、走不走快速通道、用户在各关口的决定），用户决定指向 `request/approval.md` 里对应的答复。
 
