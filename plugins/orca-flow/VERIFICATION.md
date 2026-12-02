@@ -17,8 +17,10 @@
 - **快速通道（只改文档的需求）：** 完整走到第 7 步。润色和调查由 Pi worker 完成；审批前仓库未改动；获批后编排者在独立 worktree 的 `flow/<短名>` 分支上提交一次；新派的 Codex 验证者只拿到候选 diff 和验收条件，结论“通过”；取得合并授权后快进合并到本地 `main`，未推送。
 - **完整流程（新增只读 CLI 命令的需求）：** 走到第 6 步。补跑了完整测试基线；拆为两个阶段，各由实施者提交、新验证者验证通过；`xhigh` 审查者发现阻塞问题后交回实施者修复；与基线逐项对比回归。用户中途撤回快速通道、拒绝新增依赖，编排者都按规则停下并记录原话。此后编排者和一名验证者的回合被 Codex 的安全分类器中止（需求涉及锁与 WAL 文件处理），流程未能继续，停止规则的触发、受阻回退、第 6 步汇总和第 7 步合并没有走到。
 
-## 未验证
+## 接待员
 
-- 0.0.3 的接待员：在任意 Codex 聊天里调用后，能否按 `orchestrator` 配置开出编排者聊天、新聊天能否按 `编排 <状态目录>` 进入编排者角色并从第 1 步开始，以及“继续”时用 `orca agent show` 判断旧编排者聊天是否还开着，都尚未在 Orca 中端到端试跑。已核实的前提：`orca agent launch --model gpt-6.2-sol --effort high` 开出的 Codex 聊天在会话记录里是 high；launch 回执的 `sessionId` 可直接传给 `orca agent show`，聊天关闭后 `places` 为空。
+- 0.0.3 从 GitHub `main` 安装后，在 Orca 1.4.284 的 Codex 聊天里对一个本地项目调用 `$orca-flow:flow <一句话初稿>`：接待员确认在 Orca 里、读默认 `roles.jsonc` 并校验八项配置，建 `.agent-work/flow-<运行编号>/`，`request/original.md` 与初稿逐字一致，随后运行 `orca agent launch --agent codex --model gpt-6.2-sol --effort high … --prompt '$orca-flow:flow 编排 <状态目录>'`，把回执的 `sessionId` 写进 `progress.md` 后结束，没有分析初稿或派 worker。新聊天的会话记录是 `gpt-6.2-sol` / `high`，按 `编排` 进入编排者角色，跳过润色，派出两名 Pi 调查员。
+- 在指定 `--effort low` 的 Codex 聊天里调用 `$orca-flow:flow 继续`：接待员读到该运行的会话 ID，`orca agent show` 的 `places` 不为空，回复回到仍开着的编排者聊天，没有新开编排者聊天。
+- 这次试跑里接待员聊天本身也是 high（Orca 当时的 Codex 默认值），编排者聊天的 high 来自 launch 命令显式传入的 `orchestrator` 配置。0.0.3 的编排者重写 `progress.md` 时保留了会话 ID，但技能未明确要求；0.0.4 把它写进 `Now` 字段的要求，这一改动本身未再试跑。
 
 - 当前版本的状态目录布局（`.agent-work/flow-<运行编号>/`、`progress.md`、`evidence/`）和 `~/.agents/flow/roles.jsonc` 用户覆盖，尚未端到端试跑。
