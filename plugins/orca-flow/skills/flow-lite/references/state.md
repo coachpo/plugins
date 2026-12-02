@@ -9,7 +9,7 @@
 | `request/polished.md` | 润色稿 | 润色会话 |
 | `request/approval.md` | 每道关口交给用户的材料，以及用户每次答复的原文 | 编排会话写材料，根聊天追加答复 |
 | `research/questions.md` | 调查问题清单 | 编排会话 |
-| `research/q<n>.md` | 调查笔记，每个问题一份，事实都带出处 | 调查会话 |
+| `research/q<n>.md` | 调查笔记，每个问题一份，事实都带出处；重查的笔记是 `q<n>-r2.md` | 调查会话 |
 | `research/synthesis.md`、`research/proposal-<A/B/C>.md`、`research/comparison.md` | 综合、方案、比较 | 对应的工作会话 |
 | `decisions.md` | 决定记录：方案、接口约定、关键决定及理由（含未选方案被否决的原因）；第 3 步前是草案 | 起草会话写草案，编排会话按用户答复标为已批准 |
 | `acceptance.md` | 验收条件清单，每条可由测试或命令判定，编号 AC1、AC2… | 起草会话 |
