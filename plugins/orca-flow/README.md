@@ -4,7 +4,7 @@
 
 ## 依赖
 
-- Orca，以及它提供的 `orchestration` 技能：编排者在 Orca 的 Codex 聊天里运行，用 `orca orchestration worker-start` 派 worker。
+- Orca，以及它提供的 `orchestration` 技能：编排者在 Orca 的 Codex 聊天里运行，用 `orca orchestration worker-start` 派 worker。在 Orca 之外调用时，技能第一步就停下并说明原因，不建目录、不做别的。
 - 角色配置里指定的 agent 已在 Orca 中安装（`orca agent installed` 能列出）。默认配置用到 Codex 和 Pi；Pi 的模型和思考级别要在 Pi 的模型目录里存在。
 - 目标仓库是 Git 仓库。
 
