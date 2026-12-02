@@ -8,6 +8,8 @@
 
 - 0.0.1 从 GitHub `main` 安装后，在 Orca 的 Codex 聊天里发送不带初稿的 `$orca-flow:flow`：会话记录显示注入的技能是 `orca-flow:flow`，路径指向插件缓存里的 `skills/flow/SKILL.md`；编排者检查主 checkout 的 `.agent-work/` 后回复没有可恢复的运行并请求初稿，`.agent-work/` 里其他任务的目录未被改动。
 
+- 0.0.2 的“先确认在 Orca 里”检查：`orca orchestration run-current --json` 在 Orca 的 Codex 聊天里输出 `{"ok":true,"result":{"runId":null}}`，在 Orca 之外的 shell 里输出 `no_active_sender_terminal`。从 GitHub `main` 安装 0.0.2 后，在一个临时 Git 仓库用 `codex exec` 调用 `$orca-flow:flow <初稿>`，检查返回 `runtime_access_denied`（Codex 沙箱阻止连接 Orca），技能随即停下并说明要在 Orca 里调用，仓库里没有新增 `.agent-work` 或其他改动。在 Orca 的 Codex 聊天里不带初稿调用时，检查通过，之后才去找未完成的运行并请求初稿。
+
 ## 端到端试跑
 
 以下试跑用的是登记为插件之前、放在 `~/.agents/skills/flow` 的版本（调用名 `$flow`，状态目录在 `.git/flow/`），目标仓库是一个本地项目，编排者为 Orca 1.4.284 中的 Codex `gpt-6.2-sol`（high），worker 按默认 `roles.jsonc` 派发。
