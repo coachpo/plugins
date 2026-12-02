@@ -27,6 +27,8 @@
 - 0.0.5 从 GitHub `main` 安装后，在指定 `--effort low` 的 Codex 聊天里调用 `$orca-flow:flow 继续`，对应运行停在第 7 步、原编排者聊天已关闭（`orca agent show` 的 `places` 为空）：接待员新开编排者聊天，会话记录是 `gpt-6.2-sol` / `high`，新会话 ID 写进了 `progress.md`；接待员随后用 `orca chat rename` 把自己的标签页改名为“已交接 → 编排 <运行编号>”。新编排者从快照恢复到第 7 步，重新核对候选差异后等待合并授权，没有合并。
 - Orca 1.4.284 的 CLI 关不掉聊天标签页：对结构化聊天，`orca terminal close --terminal <handle> --tab` 用 launch 回执的 `handle` 和 `orca agent list` 的 `paneKey` 都返回 `terminal_handle_stale`，`orca terminal list` 不列出聊天，`orca chat` 只有 `rename`。
 - 上述试跑在主 checkout 的 `.agent-work/flow-<运行编号>/` 下生成了 `progress.md`、`request/original.md`、`plan/prompts/` 和 `evidence/` 里的派发回执，覆盖到第 2 步。
+- 0.0.8 从 GitHub `main` 安装到 Claude Code 后，在 Orca 的 Claude 聊天里发送 `/orca-flow:flow`：技能从 Claude 插件缓存加载，检查返回 `{"ok":true,…}`；接待员开 Codex 编排者时用的前缀是 `$`，编排者收到的第一条消息是 `$orca-flow:flow 编排 <状态目录>`。另在 Orca 的 Claude 聊天里运行 `orca chat rename --name … --json`，回执 `"applied": true`，标签名随之改变。
+- 0.0.11 从 GitHub `main` 安装后，在主 checkout 的 `.agent-work/` 里放一个标明为测试的未完成运行（只有 `progress.md` 和 `request/original.md`，没有编排者会话 ID），再分别在 Orca 的 Claude 聊天发送 `/orca-flow:flow`、在 Codex 聊天发送 `$orca-flow:flow`，都不带参数：两边都从各自的插件缓存加载 0.0.11，检查通过后只列出这个运行（运行编号、Goal、当前步骤），按本聊天的调用方式提示 `继续 <运行编号>` 或带初稿重新调用，没有运行 `orca agent launch`，该运行的 `progress.md` 未变。0.0.8 试跑中同样不带参数的调用直接接手了仓库里唯一一个别人未完成的运行，0.0.11 的规则针对的就是这种情况。`继续 <运行编号>` 和只写“继续”的接手路径尚未在 0.0.11 上试跑。
 
 ## flow-lite
 
@@ -34,10 +36,9 @@
 
 ## 未验证
 
-- 0.0.11 的接手规则：不带参数调用时只列出未完成的运行、不接手；`继续 <运行编号>` 接手指定运行；只写“继续”且有多个未完成运行时请用户指定，尚未试跑。0.0.8 试跑中不带参数的调用直接接手了仓库里唯一一个别人未完成的运行，这条规则针对的就是这种情况。
 - 0.0.9 的 `flow-lite`：通过 Pi 包安装、在 Orca 的 Pi 聊天里用 `/skill:flow-lite` 调用，以及编排会话的动作表、会话模板、停止规则和临时尝试 worktree 的处理，尚未端到端试跑。
 
-- 0.0.8 在 Orca 的 Claude Code 聊天里当接待员（包括 `orca chat rename` 改 Claude 聊天的标签名），以及 `orchestrator` 配成 `claude` 时用 `/orca-flow:flow 编排 …` 开出编排者并跑完流程，尚未试跑。
+- 0.0.8 把 `orchestrator` 配成 `claude` 时，用 `/orca-flow:flow 编排 …` 开出 Claude 编排者并跑完流程，尚未试跑。
 - 0.0.7 的跳过润色：初稿已写清目标、范围或约束、验收要求且结构清楚时，编排者是否跳过润色、在 `Decisions` 记下理由并在审批时说明，尚未试跑。
 - 0.0.6 的合并后清理：请用户决定是否删状态目录的那条消息先给出汇总要点、证据依赖和长期结论，尚未试跑。0.0.5 试跑中编排者在请用户选择时只报告了合并结果，用户同意后即删除状态目录；删除只限该运行目录，`.agent-work/` 里其他任务的目录未被改动。
 - 0.0.5 的“交接后不转交审批”：用户在已交接的接待员聊天里发审批时接待员是否只提示去编排者聊天，以及编排者是否拒绝采信别处转来的决定，尚未试跑。0.0.3 试跑中用户的批准发到了接待员聊天，当时的接待员用 `orca orchestration send` 转交，编排者用 `orca agent read` 核对原话后执行，0.0.5 的规则针对的就是这种情况。
