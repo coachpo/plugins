@@ -1,9 +1,0 @@
-{
-  "name": "coachpo-plugins",
-  "private": true,
-  "description": "CoachPo 插件市场里给 Pi 用的资源：orca-flow 的弱模型版技能 flow-lite。",
-  "license": "MIT",
-  "pi": {
-    "skills": ["./plugins/orca-flow/skills/flow-lite"]
-  }
-}

@@ -14,15 +14,6 @@
       "category": "Productivity",
       "tags": ["agents-md", "constraints", "documentation", "repository-research", "workflows"],
       "license": "MIT"
-    },
-    {
-      "name": "orca-flow",
-      "source": "./plugins/orca-flow",
-      "displayName": "Orca Flow",
-      "description": "在 Orca 里编排开发需求：润色、调查、审批、分阶段实施与独立验证、整体审查、合并；另有面向弱模型的短会话版 flow-lite。",
-      "category": "Productivity",
-      "tags": ["orca", "orchestration", "workflows"],
-      "license": "MIT"
     }
   ]
 }
