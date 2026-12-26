@@ -46,6 +46,7 @@ claude plugin install repo-craft@coachpo
 - **调用控制**：`polish-prompt` 和 `review-fix-goal` 在两个宿主都只接受主动调用。Codex 使用 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false`，Claude Code 使用 `SKILL.md` 的 `disable-model-invocation: true`；后者不替代前者。两个宿主的调用控制分别见 [Codex 技能配置](https://learn.chatgpt.com/docs/build-skills#optional-metadata)与 [Claude Code 技能配置](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill)。
 - **选择技能**：已有初稿，或只需把对话中的决定整理成提示词，用 `polish-prompt`。它不查仓库，直接在技能名后写初稿即可，无需 `goal` 前缀。需要先只读核实仓库、固定审查基线和验证入口，再生成审查与修复任务，用 `review-fix-goal`。两者都不代为执行。
 - **发送任务**：两个宿主都能生成可复制的任务正文。短任务直接发送即可；多阶段任务可在 Codex 选用 GPT-6.3 Astra，确认 [Persistent](https://learn.chatgpt.com/docs/long-running-work) 已开启，再把代码块内容作为普通消息发送。桌面端可选 ∞；[支持该模式的 Codex CLI](https://github.com/openai/codex/pull/67314) 可先单独输入 `/goal`。模式开启后无需另选推理强度。涉及仓库时使用对应的工作树。
+- **独立审查**：执行 `review-fix-goal` 生成的任务时，首轮审查和每批修复后的复核都需要新建不继承主会话历史的只读子代理。主代理负责核实发现、修复和验证。无法独立审查时，主代理自审不能替代这一验收条件。
 - **并行调查**：Claude Code 中文件搜索使用只有读取和搜索工具的插件子代理 `repo-craft:repo-researcher`；其他宿主使用默认 subagent，只读在那里只是提示词约束。
 - **工程归一化精简**：只查入口和调用关系用 `investigate-repo`；要判断哪些职责可以合并，或直接消除重复并验证行为等价，用 `normalize-and-simplify`。只整理文档结构和项目规则用 `maintain-docs-and-rules`。
 - **项目记忆**：`extract-project-memory` 默认同时筛选项目文档和各级 `AGENTS.md`，分别报告，只写获准的内容。已给出决定、只需归位时用 `maintain-docs-and-rules`。两端都能用 Python 3.9+ 标准库读取本地历史，Codex 压缩日志需要带 `compression.zstd` 的 Python 3.14+。Claude Code 本地记录包含仍留存的归档会话，但不能总是区分归档状态。宿主接口、分段与附件、不可见范围见[会话取材](skills/extract-project-memory/references/history.md)。
