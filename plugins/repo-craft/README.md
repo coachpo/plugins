@@ -29,6 +29,7 @@ claude plugin install repo-craft@coachpo
 | 技能 | 可以这样请求 |
 | --- | --- |
 | `polish-prompt` | `$repo-craft:polish-prompt 把这段初稿改成可交接的任务：“只读排查重试为何失效。”` |
+| `polish-prompt` | `$repo-craft:polish-prompt 润色初稿：把 client 和 worker 的 oldFetch 调用迁到 request。取消与超时行为不能变。worker 适配器名字等我定，其他部分先做。只做本地修改。` |
 | `review-fix-goal` | `$repo-craft:review-fix-goal 审查并修复 feature/retry，按 docs/spec.md 验收，最多两轮。` |
 | `investigate-repo` | `$repo-craft:investigate-repo 分别查明导入与导出走哪个入口，给出直接证据。` |
 | `extract-project-memory` | `$repo-craft:extract-project-memory 盘点本项目的历史会话，包含归档和需求附件。分别报告项目文档和各级 AGENTS.md 候选，先不写入。` |
@@ -41,8 +42,8 @@ claude plugin install repo-craft@coachpo
 各技能的行为、边界和授权规则以各自的 `SKILL.md` 为准：[`polish-prompt`](skills/polish-prompt/SKILL.md)、[`review-fix-goal`](skills/review-fix-goal/SKILL.md)、[`investigate-repo`](skills/investigate-repo/SKILL.md)、[`extract-project-memory`](skills/extract-project-memory/SKILL.md)、[`maintain-docs-and-rules`](skills/maintain-docs-and-rules/SKILL.md)、[`constraint-manager`](skills/constraint-manager/SKILL.md)。技能不授予额外操作权限。本节只写技能正文之外的宿主差异和选用说明。
 
 - **调用控制**：`polish-prompt` 和 `review-fix-goal` 在两个宿主都只接受主动调用。Codex 使用 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false`，Claude Code 使用 `SKILL.md` 的 `disable-model-invocation: true`；后者不替代前者。两个宿主的调用控制分别见 [Codex 技能配置](https://learn.chatgpt.com/docs/build-skills#optional-metadata)与 [Claude Code 技能配置](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill)。
-- **Persistent 审查与修复**：两个宿主都能调用 `review-fix-goal`。它只读核对仓库，生成给 Codex 的任务正文，不代为执行。在同一工作树选用 GPT-6.3 Astra，确认 [Persistent](https://learn.chatgpt.com/docs/long-running-work) 已开启，再把代码块内容作为普通消息发送。桌面端可选 ∞；[支持该模式的 Codex CLI](https://github.com/openai/codex/pull/67314) 可先单独输入 `/goal`。模式开启后无需另选推理强度。
-- **GOAL 命令**：要把已有初稿改写成单行 `/goal` 命令，用 `polish-prompt` 的 GOAL 模式。运行前确认宿主支持该命令，见 [Codex 命令说明](https://learn.chatgpt.com/docs/reference/slash-commands?surface=app) 和 [Claude Code 的启用条件](https://code.claude.com/docs/en/goal#requirements)。
+- **选择技能**：已有初稿，或只需把对话中的决定整理成提示词，用 `polish-prompt`。它不查仓库，直接在技能名后写初稿即可，无需 `goal` 前缀。需要先只读核实仓库、固定审查基线和验证入口，再生成审查与修复任务，用 `review-fix-goal`。两者都不代为执行。
+- **发送任务**：两个宿主都能生成可复制的任务正文。短任务直接发送即可；多阶段任务可在 Codex 选用 GPT-6.3 Astra，确认 [Persistent](https://learn.chatgpt.com/docs/long-running-work) 已开启，再把代码块内容作为普通消息发送。桌面端可选 ∞；[支持该模式的 Codex CLI](https://github.com/openai/codex/pull/67314) 可先单独输入 `/goal`。模式开启后无需另选推理强度。涉及仓库时使用对应的工作树。
 - **并行调查**：Claude Code 中文件搜索使用只有读取和搜索工具的插件子代理 `repo-craft:repo-researcher`；其他宿主使用默认 subagent，只读在那里只是提示词约束。
 - **项目记忆**：`extract-project-memory` 默认同时筛选项目文档和各级 `AGENTS.md`，分别报告，只写获准的内容。已给出决定、只需归位时用 `maintain-docs-and-rules`。两端都能用 Python 3.9+ 标准库读取本地历史，Codex 压缩日志需要带 `compression.zstd` 的 Python 3.14+。Claude Code 本地记录包含仍留存的归档会话，但不能总是区分归档状态。宿主接口、分段与附件、不可见范围见[会话取材](skills/extract-project-memory/references/history.md)。
 - **模板**：`maintain-docs-and-rules` 的模板见[根 AGENTS.md](skills/maintain-docs-and-rules/references/AGENTS.template.md)、[CONTRIBUTING.md](skills/maintain-docs-and-rules/references/CONTRIBUTING.template.md) 和[模板合并规则](skills/maintain-docs-and-rules/references/template-merge.md)。
