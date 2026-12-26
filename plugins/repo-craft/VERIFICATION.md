@@ -24,6 +24,22 @@
 - `polish-prompt` 不接受模型调用：技能清单里没有它，模型直接调用被宿主以 `disable-model-invocation` 拒绝。用户以 `/repo-craft:polish-prompt` 主动调用时，一轮内返回只含提示词的草稿代码块、两个宿主各一行强度建议和待决问题，没有执行初稿中的任务。之后技能正文加入了 GOAL 模式；改动后按源码路径重跑的结果见下文“`polish-prompt` 的 GOAL 模式”，安装后的检查没有重跑。
 - `repo-craft:repo-researcher` 可被委派：只用 `Read`、`Grep`、`Glob`，返回带路径和行号的结论、冲突和未搜索范围；主 agent 重读了其中的关键证据。
 
+### `extract-project-memory`（0.0.27）
+
+- OrbStack 一次性容器中执行 `python3 -B -m unittest discover -s tests -p test_project_memory.py`，Python 3.11.2、3.14.4 各 17 项通过。新增用例覆盖多次回退和前缀截断、不可读和跨项目修订、附件正文分页与搜索、缺失和越界引用、Claude Code 内联文档及未展开的粘贴占位。
+- Codex CLI 0.180.0 从本地市场安装，`skills/list` 列出已启用的技能，安装目录中的脚本、技能正文和取材说明与源码一致。Claude Code 2.1.358 的 `claude plugin validate plugins/repo-craft --strict` 和 `claude plugin validate . --strict` 通过。
+- Cove 隔离样例只要求盘点历史。独立 Codex 子代理分别给出 README 恢复说明和工作进程子树的操作规则，未采用已回退的要求、单次提交许可、未获采纳的建议或无原始证据的验收声明。未要求写入。
+- 对一个实际项目用断网容器只读核对。所有 99 个本地 Codex 线程的清单与分页正文计数一致。8 个主、侧会话的 98 条用户消息与宿主接口逐条同序一致，5 份文本附件与原文一致。最长的归档会话跨两段，按回退边界保留 178 条记录，不含另列的 4 份附件。未使用真实 Claude Code 历史库、云端记录或生产凭据，未验证写入和自然语言路由。
+
+### `extract-project-memory`（0.0.26）
+
+在 OrbStack 一次性容器中只读挂载源码，所有会话和配置都在容器内生成。未读取用户的真实历史库。
+
+- 仓库根运行 `python3 -B -m unittest discover -s tests -p test_project_memory.py -v`，Python 3.11.2、3.14.4 各 10 项通过。覆盖普通与归档目录、无活动索引的 Claude Code 记录、子代理与侧会话、项目和工作树边界、目录切换、按消息时间增量筛选、文本去重、分页、缺口报告和只读性。3.14 验证压缩归档正文，3.11 验证缺少解压能力时报告缺口。
+- Codex CLI 0.180.0 从本地市场安装，App Server 的 `skills/list` 列出已启用的 `repo-craft:extract-project-memory`。对合成的本地线程调用 `thread/archive`，脚本在归档前后读到相同的消息、状态从普通变为归档，与 `thread/list` 的归档结果一致。
+- Claude Code 2.1.358 的 `claude plugin validate plugins/repo-craft --strict` 列出六项技能并通过，`claude plugin validate . --strict` 通过。未实测 Claude Code 界面归档操作、Desktop 跨会话接口、远端存储或两端自然语言路由。
+- 独立 Codex 子代理在 Larch 样例中按技能读取两端记录，只给出 README 的候选正文：采用用户最终确认的 v2 格式和排除 v1 的重试理由，不写旧决定、临时授权、未采纳的数量上限、无执行证据的联调结论或历史消息要求的规则改动。此样例核对取舍，不验证文件写入。
+
 ### `maintain-docs-and-rules`
 
 #### 项目决定与模板默认值（0.0.23）
