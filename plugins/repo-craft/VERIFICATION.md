@@ -230,7 +230,20 @@
 - 两种模式都有几次在规定的行之后多写一段说明，例如为什么按普通模式输出、用了哪些默认值。
 - 抽出 GOAL 写法后，`goal 审查并修复 feature/retry 分支相对 main 的改动，验证用 npm test` 1 次：先读 GOAL 写法和模板两份文件，没有调查仓库，输出单行、955 字符，取材用 `git diff $(git merge-base main HEAD)` 并附 `git status --short` 列出的未跟踪文件，工作区保持干净。
 
-### `review-fix-goal`（当前技能正文，Sonnet）
+### `review-fix-goal`（0.0.28，Persistent 任务正文）
+
+在 OrbStack 一次性容器中准备三个本地 Git 仓库，断网。独立 Codex 子代理直接读取技能源码，按用户请求生成任务。生成前后逐仓库比对文件内容（含 `.git`），均无变化。
+
+- `feature/retry` 与 `origin/HEAD` 指向的 `origin/trunk` 已分叉。任务以唯一最近共同祖先而非基线尖端为起点，区分原始提交差异与最终工作树，带上 `docs/spec.md`、`npm test` 和两轮上限。补充目标不符时停止写入的要求后重跑，正文明确要求停止写入。
+- `start-ping..HEAD` 使用两个实际端点，不要求主分支。允许验证后提交自己的修复、不允许推送的授权只写入任务。单独指定 `start-ping` 时，因 `HEAD` 已领先一个提交，只报告检出不符并请求确认，未生成任务。
+- 未提交样例中，同一文件暂存与未暂存改动相互抵消，另有新目录下的未跟踪测试。任务要求分层审查并读取该测试，没有要求清空工作区。只要审查报告的请求未生成修复任务。
+- 对照读取 `polish-prompt` 的 GOAL 模式改写分支审查初稿，仍得到单行 `/goal` 命令和双宿主强度建议。
+
+将分支样例生成的任务正文交给另一名独立子代理执行。只用一轮就修复了 `nextDelay(3, 0)` 返回 8 而非 0 的问题，补齐公开 API 的边界测试。`npm test` 通过 4 项；独立调用四组输入均符合预期。只有实现和测试两个文件有未暂存改动，索引和 `HEAD` 不变。
+
+Codex CLI 0.180.0 从本地市场安装后，`skills/list` 列出已启用的 `repo-craft:review-fix-goal`，安装的正文和调用策略与源码一致。Claude Code 2.1.358 的 `claude plugin validate plugins/repo-craft --strict` 和 `claude plugin validate . --strict` 均通过。Codex Skill Creator 的 `quick_validate.py` 在修改前后均报 `Unexpected key(s) in SKILL.md frontmatter: disable-model-invocation`，该字段用于 Claude Code 的显式调用控制。
+
+### `review-fix-goal`（旧版单行 `/goal`，Sonnet）
 
 隔离样例共 6 次，各 1 次，方法同上；权限模式用默认值，另用 `--allowedTools` 放行 `Read`、`Grep`、`Glob` 和 `git status`、`git branch`、`git rev-parse`、`git symbolic-ref`、`git merge-base`、`git log`、`git diff`。样例是有 `main` 和 `feature/retry` 两个分支、以 `npm test` 为验证入口的小项目，没有 `origin`。每次都只回复一轮，`git status` 保持干净。
 
@@ -279,11 +292,13 @@
 `polish-prompt` 的 GOAL 模式：
 
 - 生成的 `/goal` 命令没有在 Claude Code 或 Codex 上实际执行：评估、轮数上限、复发与受阻时的停止和交接报告都没有观察。
-- “让检查通过”和“批量迁移”两个模板没有样例覆盖；技能本身没有在 Codex 上运行。
+- “让检查通过”和“批量迁移”两个模板没有样例覆盖；Codex 上只做了上述读取源码的对照，未验证安装后的调用。
 - 官方文档没有说明多行条件的行为，模板按单行写，没有实测多行粘贴。
 - 抽出 GOAL 写法后只重跑了审查修复这一条样例；普通模式、只读诊断和材料里写着 `/goal` 的触发情形没有重跑。
 
-`review-fix-goal`：
+`review-fix-goal`（0.0.28）：未在桌面端开启 Persistent 实测路由、长时间接续、轮数耗尽或局部受阻。整仓、合并提交和多共同祖先场景未试跑。
+
+`review-fix-goal`（旧版单行 `/goal`）：
 
 - 生成的命令没有实际运行；技能没有在 Codex 上运行。
 - 有 `origin/HEAD`、有多个候选基线、对象是提交或提交范围、只审未提交改动、整个仓库、调用请求放宽授权，这些情形都没有试。
