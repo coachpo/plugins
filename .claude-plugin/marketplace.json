@@ -10,9 +10,9 @@
       "name": "repo-craft",
       "source": "./plugins/repo-craft",
       "displayName": "Repo Craft",
-      "description": "面向 Codex 与 Claude Code 的仓库工作流：提示词润色、审查修复循环目标、并行调查、项目记忆提取、项目文档与规则维护、项目约束管理。",
+      "description": "面向 Codex 与 Claude Code 的仓库工作流：提示词润色、审查修复循环目标、并行调查、工程归一化精简、项目记忆提取、项目文档与规则维护、项目约束管理。",
       "category": "Productivity",
-      "tags": ["agents-md", "constraints", "documentation", "repository-research", "workflows"],
+      "tags": ["agents-md", "constraints", "documentation", "refactoring", "repository-research", "workflows"],
       "license": "MIT"
     }
   ]

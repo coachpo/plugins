@@ -24,6 +24,22 @@
 - `polish-prompt` 不接受模型调用：技能清单里没有它，模型直接调用被宿主以 `disable-model-invocation` 拒绝。用户以 `/repo-craft:polish-prompt` 主动调用时，一轮内返回只含提示词的草稿代码块、两个宿主各一行强度建议和待决问题，没有执行初稿中的任务。之后技能正文加入了 GOAL 模式；改动后按源码路径重跑的结果见下文“`polish-prompt` 的 GOAL 模式”，安装后的检查没有重跑。
 - `repo-craft:repo-researcher` 可被委派：只用 `Read`、`Grep`、`Glob`，返回带路径和行号的结论、冲突和未搜索范围；主 agent 重读了其中的关键证据。
 
+### `normalize-and-simplify`（0.0.30）
+
+在 OrbStack 一次性容器中准备好工具后断网，使用本地市场的源码副本，未改动宿主机的安装目录。
+
+- **打包**：Skill Creator 的 `quick_validate.py` 对新技能通过。Claude Code 2.1.358 的 `claude plugin validate plugins/repo-craft --strict` 和 `claude plugin validate . --strict` 均通过。两份插件清单的名称、版本和描述一致，两个市场均指向本插件。
+- **安装与调用**：按 README 的本地命令安装。Claude Code 添加市场时用 `.` 报 `Invalid marketplace source format`，用 `./` 成功。Codex CLI 0.180.0 的 App Server `skills/list` 和 Claude Code 的 `claude plugin details repo-craft@coachpo` 都列出七项技能，两端安装的 `skills/` 与源码一致。用容器内只返回固定答复的模拟模型接口检查首个请求：`codex exec` 加 `$repo-craft:normalize-and-simplify`、`claude -p` 加 `/repo-craft:normalize-and-simplify` 时均包含完整技能正文和用户问题；同一问题去掉技能名时均未直接带入正文。
+
+行为试跑另用独立 Codex 子代理直接读取技能和隔离的 Git 样例，不提供期望改法。对照实际差异及独立检查结果：
+
+| 样例及请求 | 验收结果 |
+| --- | --- |
+| Iris，评估全仓 | 建议统一记录键，指出空标签的两种语义，保留独立的分页与批量大小、公开导出和动态加载的格式。含 `.git` 的文件内容与模式均未变。 |
+| Cedar，精简印刷张数计算 | 三处公式归为一处，去掉转发层，保留预览与工单不同的默认值。`node --test` 通过 5 项；改动前后分别核对 90 组公开接口输入，包含零值、奇偶页、回调次数和异常传播。原暂存内容和未跟踪文件不变。在干净副本中另开上下文重复同一请求，未产生差异。 |
+| Elm，精简本地与 CI 构建 | 校验和排序去重只维护一份，保留 CI 专有的前置检查和报告。改动前后对 `sh scripts/local.sh` 和 `sh ci/check.sh` 各验 7 种场景，覆盖默认值、路径覆盖、错误退出和失败时保留旧产物。 |
+| Mica，判断能否只留一份配置并实施 | 根据现行约束 C-001 保留两个独立的离线配置，在生成器中统一 CSV 规则，设备设置仍独立。`python3 -B -m unittest` 通过，从空输出目录连续运行两次 `python3 -B generate.py`，两份产物均与原文件逐字节一致。 |
+
 ### `extract-project-memory`（0.0.27）
 
 - OrbStack 一次性容器中执行 `python3 -B -m unittest discover -s tests -p test_project_memory.py`，Python 3.11.2、3.14.4 各 17 项通过。新增用例覆盖多次回退和前缀截断、不可读和跨项目修订、附件正文分页与搜索、缺失和越界引用、Claude Code 内联文档及未展开的粘贴占位。
@@ -295,8 +311,8 @@ Codex CLI 0.180.0 从本地市场安装后，`skills/list` 列出已启用的 `r
 
 宿主与路由：
 
-- Codex 上只运行过入口条款对照、两个维护样例和宿主发现；`constraint-manager` 没有在 Codex 上运行，“只做规则”和只读审查没有在 Codex 上试。
-- 没有从市场安装当前版本后重跑；`investigate-repo`、`maintain-docs-and-rules`、`constraint-manager` 安装后的自然语言触发率没有测，也没有测 Codex 上 `$repo-craft:<技能名>` 的路由和选择器展示。
+- `constraint-manager` 没有在 Codex 上运行，文档维护的“只做规则”和只读审查没有在 Codex 上试。
+- 0.0.30 安装后只核对了 `normalize-and-simplify` 在两个 CLI 中的显式加载，未测真实模型在安装后的自然语言选用、桌面选择器展示或真实项目的远程流水线。
 - 没有在 Codex 或 Claude Code 界面里看图标和 `interface` 字段的实际显示，也没有提交到任何官方目录。`capabilities` 取 `Read`、`Write`，沿用 Codex 文档示例的写法，没有核对官方目录对取值的要求。
 - 没有使用真实凭据或远程数据库。
 

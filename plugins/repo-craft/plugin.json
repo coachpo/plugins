@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "repo-craft",
-  "version": "0.0.29",
-  "description": "面向 Codex 与 Claude Code 的仓库工作流：提示词润色、审查修复循环目标、并行调查、项目记忆提取、项目文档与规则维护、项目约束管理。",
+  "version": "0.0.30",
+  "description": "面向 Codex 与 Claude Code 的仓库工作流：提示词润色、审查修复循环目标、并行调查、工程归一化精简、项目记忆提取、项目文档与规则维护、项目约束管理。",
   "author": {
     "name": "coachpo",
     "url": "https://github.com/coachpo"
@@ -16,6 +16,7 @@
     "codex",
     "constraints",
     "documentation",
+    "refactoring",
     "repository-research",
     "workflows"
   ],
@@ -23,8 +24,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Repo Craft",
-        "shortDescription": "从提示词、仓库调查和项目记忆提取到文档、规则与约束管理",
-        "longDescription": "面向在 Codex 或 Claude Code 中维护代码仓库的开发者。两项技能为 Codex 的 GPT-6.3 Astra Persistent 模式准备任务正文：把初稿和已确认的上下文改写成可交接的提示词，或只读核实仓库后生成审查与修复任务。另有四项技能可分别使用：把仓库问题拆成独立方向并行只读调查；从普通和已归档的历史会话及需求附件中提取项目记忆，分别报告文档与各级 AGENTS.md 候选，按授权写入；初始化和维护固定文档结构与 AGENTS.md 层级；把用户选定的项目约束登记进 CONSTRAINTS.md，并在用户同意提案后变更。插件附带只读会话脚本、模板和一个只读调研子代理，不注册服务、钩子或凭据，也不授予额外操作权限。",
+        "shortDescription": "从提示词、仓库调查、工程归一化精简和项目记忆提取到文档、规则与约束管理",
+        "longDescription": "面向在 Codex 或 Claude Code 中维护代码仓库的开发者。两项技能为 Codex 的 GPT-6.3 Astra Persistent 模式准备任务正文：把初稿和已确认的上下文改写成可交接的提示词，或只读核实仓库后生成审查与修复任务。其他技能可分别使用：把仓库问题拆成独立方向并行只读调查；评估工程归一化精简机会，按授权合并重复实现、简化流程并验证行为等价；从普通和已归档的历史会话及需求附件中提取项目记忆，分别报告文档与各级 AGENTS.md 候选，按授权写入；初始化和维护固定文档结构与 AGENTS.md 层级；把用户选定的项目约束登记进 CONSTRAINTS.md，并在用户同意提案后变更。插件附带只读会话脚本、模板和一个只读调研子代理，不注册服务、钩子或凭据，也不授予额外操作权限。",
         "developerName": "coachpo",
         "capabilities": ["Read", "Write"],
         "category": "Productivity",
